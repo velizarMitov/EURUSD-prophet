@@ -11,7 +11,8 @@ as this project's signal.
 ### Requirement: Chart file
 After each pass the family SHALL rebuild `Common\Files\EURUSDProphet\rts_signals.tsv`. The file SHALL hold:
 - the latest spot recommendation per pair;
-- the last 20 report days of base trades with their gross and net result;
+- the base trades of every received report, with no window (owner decision 2026-11-28);
+- the trades of RTS's own spot track record;
 - the latest Morning report positions.
 
 Python SHALL build every visible text in Bulgarian and English. Every time SHALL be a Berlin bar label.
@@ -43,6 +44,16 @@ It SHALL be coloured by the net result. A recommendation without a trade SHALL s
 #### Scenario: Entry not reached
 - **WHEN** a guerilla entry was never touched
 - **THEN** the chart shows the dashed entry level with `entry not reached`
+
+### Requirement: RTS record layer
+Each closed trade of RTS's own spot track record SHALL be drawn dotted, from where our prices first trade its
+entry to where they then trade its exit. Its label SHALL give RTS's stated points, the rule and the
+reconciliation label. A trade whose entry our prices never trade SHALL not be drawn. The layer SHALL be
+switchable in the indicator's settings.
+
+#### Scenario: RTS record trade
+- **WHEN** RTS's record lists `11/23/26 GBP/USD Sold 1.3081 0 ... 1.3024 57` and it is confirmed
+- **THEN** the chart shows a dotted line from 1.3081 to 1.3024 labelled `RTS отчет: SELL 1.3081 → 1.3024 · +57 т. · правило 0 · потвърдена`
 
 ### Requirement: Read-only indicator
 `mql5/Indicators/ProphetRTS.mq5` SHALL only read the chart file and draw objects. It SHALL draw only on charts

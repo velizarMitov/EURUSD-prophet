@@ -12,6 +12,8 @@ prices by a point or two:
   * `confirmed`: after the entry touch our bars reach RTS's exit price (+-3) by the end of the window, and
     before the stop when the rule fixes it (Rule 2: 40, Rule 4: 44 points);
   * `different exit`: otherwise.
+`entry_time` is the first minute our prices trade the entry; `exit_time` the first minute after it that
+they trade RTS's exit (or the end of the window when they never do). They place the trade on the chart.
 `replay_match` says whether the full-rules replay opened the same trade (pair, side, date, entry +-3);
 it exists only for sessions whose report was received.
 """
@@ -75,18 +77,22 @@ def check_trade(cfg: dict, tr: dict, bars: pd.DataFrame, rules: dict) -> dict:
     i0 = int(np.argmax(touch.to_numpy()))
     after = w.iloc[i0:]
     sp = float(first['spread'].iloc[i0]) * p['point'] / pip if 'spread' in first else float('nan')
+    t_in, t_end = str(first.index[i0]), str(w.index[-1])
     rule = int(tr['rule']) if str(tr.get('rule', '')).strip() not in ('', 'nan') else None
     stop_pts = {2: rules['rule2']['stop_points'], 4: rules['rule4']['stop_points']}.get(rule)
     hit_exit = (after['low'] <= exit_ + tol) & (after['high'] >= exit_ - tol)
     if not hit_exit.any():
-        return {'label': 'different exit', 'note': 'exit price never traded after the entry', 'spread_pips': sp}
+        return {'label': 'different exit', 'note': 'exit price never traded after the entry', 'spread_pips': sp,
+                'entry_time': t_in, 'exit_time': t_end}
     j = int(np.argmax(hit_exit.to_numpy()))
+    t_out = str(after.index[j])
     if stop_pts is not None and float(tr['points']) > 0:
         stop = entry - stop_pts * pip if buy else entry + stop_pts * pip
         hs = (after['low'] <= stop) if buy else (after['high'] >= stop)
         if hs.any() and int(np.argmax(hs.to_numpy())) < j:
-            return {'label': 'different exit', 'note': 'our prices reach the stop first', 'spread_pips': sp}
-    return {'label': 'confirmed', 'note': '', 'spread_pips': sp}
+            return {'label': 'different exit', 'note': 'our prices reach the stop first', 'spread_pips': sp,
+                    'entry_time': t_in, 'exit_time': t_out}
+    return {'label': 'confirmed', 'note': '', 'spread_pips': sp, 'entry_time': t_in, 'exit_time': t_out}
 
 
 def reconcile(cfg: dict | None = None, bars: dict | None = None, replay: pd.DataFrame | None = None) -> pd.DataFrame:
@@ -110,7 +116,8 @@ def reconcile(cfg: dict | None = None, bars: dict | None = None, replay: pd.Data
                                   ((cand['entry'].astype(float) - float(tr['entry'])).abs() <= tol)).any() else 'no'
         rows.append({'entry_date': tr['entry_date'], 'pair': tr['pair'], 'symbol': sym, 'side': tr['side'],
                      'entry': tr['entry'], 'rule': tr['rule'], 'exit_date': tr['exit_date'], 'exit': tr['exit'],
-                     'rts_points': tr['points'], 'spread_pips': res.get('spread_pips', ''), 'label': res['label'], 'note': res['note'], 'replay_match': match,
+                     'rts_points': tr['points'], 'spread_pips': res.get('spread_pips', ''),
+                     'entry_time': res.get('entry_time', ''), 'exit_time': res.get('exit_time', ''), 'label': res['label'], 'note': res['note'], 'replay_match': match,
                      'track_flags': tr.get('flags', '')})
     return pd.DataFrame(rows)
 

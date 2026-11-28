@@ -67,3 +67,22 @@ def test_rebuild_writes_the_file(cfg, tmp_path):
     assert safe_rebuild(cfg, env={'MT5_COMMON_FILES': str(common)},
                         now_label=pd.Timestamp('2026-11-25 23:30', tz='UTC')) == 'exported'
     assert (common / 'EURUSDProphet' / 'rts_signals.tsv').exists()
+
+
+def test_rts_record_rows_and_all_days(cfg):
+    rts = pd.DataFrame([{'entry_date': '2026-11-23', 'pair': 'POUND', 'symbol': 'GBPUSD', 'side': 'sell',
+                         'entry': '1.3081', 'rule': '0', 'exit': '1.3024', 'rts_points': '57', 'label': 'confirmed',
+                         'entry_time': '2026-11-23 00:00:00+00:00', 'exit_time': '2026-11-23 15:12:00+00:00'},
+                        {'entry_date': '2026-11-02', 'pair': 'EURO', 'symbol': 'EURUSD', 'side': 'buy',
+                         'entry': '1.2', 'rule': '0', 'exit': '1.21', 'rts_points': '100', 'label': 'not reproducible',
+                         'entry_time': '', 'exit_time': ''}])
+    r, text = rows(build(cfg, recs(cfg), pd.DataFrame(), pd.DataFrame(), 0,
+                         pd.Timestamp('2026-11-27 12:00', tz='UTC'), rts))
+    rec = [x for x in r if x['kind'] == 'rts']
+    assert len(rec) == 1                                          # an untraded entry has no place on the chart
+    g = rec[0]
+    assert (g['symbol'], g['direction'], g['entry'], g['exit'], g['entry_time'], g['exit_time']) == \
+        ('GBPUSD', 'SELL', '1.3081', '1.3024', '2026.11.23 00:00', '2026.11.23 15:12')
+    assert g['label_bg'] == 'RTS отчет: SELL 1.3081 → 1.3024 · +57 т. · правило 0 · потвърдена'
+    assert sum(x['kind'] == 'trade' for x in r) == 12              # every received report day, not a window
+    assert 'lot' not in text.lower()

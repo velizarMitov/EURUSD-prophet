@@ -2294,7 +2294,8 @@ append-only caches.
 - `Common\Files\EURUSDProphet\rts_signals.tsv` is the family's only write outside the repo.
 - `mql5/Indicators/ProphetRTS.mq5` draws on the six pairs at H1 and below:
   - **today's levels as soon as they arrive**, labelled `RTS: … непроверено` (owner decision 2026-11-28);
-  - past base trades coloured by the net result;
+  - every past base trade coloured by the net result, and (switchable) every trade of RTS's own track
+    record, dotted, where our prices traded its entry and exit;
   - the Morning positions and `N / 300 · няма присъда` in the corner.
 - The chart file never carries a lot size or a promise.
 

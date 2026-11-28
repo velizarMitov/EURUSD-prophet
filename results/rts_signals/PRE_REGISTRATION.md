@@ -4,7 +4,7 @@
 
 Written before any forward trade. Commit this file and PRE_REGISTRATION.json unchanged; the ledger counts no forward trade and the scoring refuses otherwise.
 
-Config digest `fe98518108a2bdd4a7dd38a3c525d0bd49fe2229766524a9571212e9c1ea57e7`. Rules digest `8e3226661f386a9f578b92ff19c428d4ad20432dbb4c9b4d7bff62cabf4c5daa` (src/rts_signals/rules.json).
+Config digest `038e18ce1183d64c9fa175f966d3630abd8d6c9cdfc4d8d976b895c5aa4e8901`. Rules digest `8e3226661f386a9f578b92ff19c428d4ad20432dbb4c9b4d7bff62cabf4c5daa` (src/rts_signals/rules.json).
 
 ## The cell
 

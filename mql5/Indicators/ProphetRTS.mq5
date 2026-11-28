@@ -14,6 +14,8 @@
 //| trade   past base trades: entry-to-exit line coloured by the net  |
 //|         result, stop and target up to the exit, or the reason     |
 //|         there was no trade                                        |
+//| rts     every trade of RTS's own spot track record, placed where  |
+//|         your prices traded its entry and exit (dotted)            |
 //| morning RTS's Morning report positions in the corner              |
 //| Drawn on EURUSD, GBPUSD, AUDUSD, USDJPY, USDCHF, USDCAD, M1-H1.   |
 //+------------------------------------------------------------------+
@@ -32,16 +34,25 @@ enum ENUM_RTS_LANG { RTS_BG = 0, RTS_EN = 1 };
 
 input ENUM_RTS_LANG    InpLanguage    = RTS_BG;            // Език / Language
 input color            InpEntryColor  = clrDodgerBlue;     // Entry level
-input color            InpStopColor   = clrTomato;         // Stop level
-input color            InpTargetColor = clrMediumSeaGreen; // Target level
+input color            InpStopColor   = clrRed;            // Stop line
+input color            InpTargetColor = clrLime;           // Target (TP) line
+input color            InpStopZone    = C'110,25,25';      // Stop zone fill (behind candles)
+input color            InpTargetZone  = C'20,95,45';       // Target (TP) zone fill (behind candles)
+input bool             InpShowZones   = true;              // Fill the stop and TP zones
+input color            InpBuyArrow    = clrLime;           // BUY arrow
+input color            InpSellArrow   = clrRed;            // SELL arrow
+input int              InpArrowSize   = 4;                 // Arrow size (1-5)
 input color            InpWinColor    = clrLimeGreen;      // Past trade, net gain
 input color            InpLossColor   = clrOrangeRed;      // Past trade, net loss
 input color            InpTextColor   = clrSilver;         // Corner text
-input bool             InpShowPast    = true;              // Show past trades
+input bool             InpShowPast    = true;              // Show past trades (our check)
+input bool             InpShowRecord  = true;              // Show RTS's own track record
+input color            InpRecordColor = clrGoldenrod;      // RTS record trades
 input ENUM_BASE_CORNER InpCorner      = CORNER_LEFT_UPPER; // Status corner
 input int              InpFontSize    = 8;                 // Font size
 
 datetime g_file_mod = 0;
+string   g_stop_word = "STOP", g_target_word = "TP";
 string   g_pairs[] = {"EURUSD", "GBPUSD", "AUDUSD", "USDJPY", "USDCHF", "USDCAD"};
 
 //+------------------------------------------------------------------+
@@ -82,14 +93,69 @@ void Line(const string name, datetime t1, double p1, datetime t2, double p2, col
    ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
   }
 
-void Arrow(const string name, datetime t, double p, bool up, color c)
+void Zone(const string name, datetime t1, double p1, datetime t2, double p2, color c)
   {
-   ObjectCreate(0, name, up ? OBJ_ARROW_UP : OBJ_ARROW_DOWN, 0, t, p);
+   if(!InpShowZones)
+      return;
+   ObjectCreate(0, name, OBJ_RECTANGLE, 0, t1, p1, t2, p2);
    ObjectSetInteger(0, name, OBJPROP_COLOR, c);
-   ObjectSetInteger(0, name, OBJPROP_WIDTH, 2);
-   ObjectSetInteger(0, name, OBJPROP_ANCHOR, up ? ANCHOR_TOP : ANCHOR_BOTTOM);
+   ObjectSetInteger(0, name, OBJPROP_FILL, true);
+   ObjectSetInteger(0, name, OBJPROP_BACK, true);
    ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
    ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
+  }
+
+void Signal(const string name, datetime t, double p, bool buy)
+  {
+   ObjectCreate(0, name, OBJ_ARROW, 0, t, p);
+   ObjectSetInteger(0, name, OBJPROP_ARROWCODE, buy ? 233 : 234);
+   ObjectSetInteger(0, name, OBJPROP_COLOR, buy ? InpBuyArrow : InpSellArrow);
+   ObjectSetInteger(0, name, OBJPROP_WIDTH, InpArrowSize);
+   ObjectSetInteger(0, name, OBJPROP_ANCHOR, buy ? ANCHOR_TOP : ANCHOR_BOTTOM);
+   ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
+   ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
+  }
+
+void ExitMark(const string name, datetime t, double p, color c)
+  {
+   ObjectCreate(0, name, OBJ_ARROW, 0, t, p);
+   ObjectSetInteger(0, name, OBJPROP_ARROWCODE, 251);          // a cross at the exit
+   ObjectSetInteger(0, name, OBJPROP_COLOR, c);
+   ObjectSetInteger(0, name, OBJPROP_WIDTH, 2);
+   ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_CENTER);
+   ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
+   ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
+  }
+
+void Tag(const string name, datetime t, double p, const string txt, color c)
+  {
+   ObjectCreate(0, name, OBJ_TEXT, 0, t, p);
+   ObjectSetString(0, name, OBJPROP_TEXT, txt);
+   ObjectSetInteger(0, name, OBJPROP_COLOR, c);
+   ObjectSetInteger(0, name, OBJPROP_FONTSIZE, InpFontSize + 1);
+   ObjectSetString(0, name, OBJPROP_FONT, "Arial Bold");
+   ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_RIGHT);
+   ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
+   ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
+  }
+
+//+------------------------------------------------------------------+
+//| Entry, stop zone, TP zone and their labelled lines.              |
+//+------------------------------------------------------------------+
+void Levels(const string id, datetime t0, datetime t1, double e, double s, double g, int nd, ENUM_LINE_STYLE st)
+  {
+   Zone(id + "zs", t0, e, t1, s, InpStopZone);
+   Zone(id + "zg", t0, e, t1, g, InpTargetZone);
+   Line(id + "s", t0, s, t1, s, InpStopColor, st, 2);
+   Line(id + "g", t0, g, t1, g, InpTargetColor, st, 2);
+   Tag(id + "ts", t1, s, g_stop_word + " " + DoubleToString(s, nd), InpStopColor);
+   Tag(id + "tg", t1, g, g_target_word + " " + DoubleToString(g, nd), InpTargetColor);
+  }
+
+int PxDigits(const string px)
+  {
+   int dot = StringFind(px, ".");
+   return dot < 0 ? 0 : StringLen(px) - dot - 1;
   }
 
 void Text(const string name, datetime t, double p, const string txt, color c)
@@ -147,10 +213,10 @@ void DrawToday(string &f[], string &head[], const string id)
    datetime t1 = StringToTime(Get(f, head, "end"));
    double e = Num(f, head, "entry"), s = Num(f, head, "stop"), g = Num(f, head, "target");
    bool buy = Get(f, head, "direction") == "BUY";
+   int nd = PxDigits(Get(f, head, "entry"));
+   Levels(id, t0, t1, e, s, g, nd, STYLE_SOLID);
    Line(id + "e", t0, e, t1, e, InpEntryColor, STYLE_SOLID, 2);
-   Line(id + "s", t0, s, t1, s, InpStopColor, STYLE_DASH, 1);
-   Line(id + "g", t0, g, t1, g, InpTargetColor, STYLE_DASH, 1);
-   Arrow(id + "a", t0, e, buy, InpEntryColor);
+   Signal(id + "a", t0, e, buy);
    Text(id + "l", t0, buy ? g : s, Pick(Get(f, head, "label_bg"), Get(f, head, "label_en")), InpEntryColor);
   }
 
@@ -176,10 +242,31 @@ void DrawTrade(string &f[], string &head[], const string id)
    datetime tx = StringToTime(Get(f, head, "exit_time"));
    double x = Num(f, head, "exit"), s = Num(f, head, "stop"), g = Num(f, head, "target");
    color c = Num(f, head, "net_r") >= 0 ? InpWinColor : InpLossColor;
-   Line(id + "s", te, s, tx, s, InpStopColor, STYLE_DOT, 1);
-   Line(id + "g", te, g, tx, g, InpTargetColor, STYLE_DOT, 1);
+   bool buy = Get(f, head, "direction") == "BUY";
+   if(tx <= te)
+      tx = te + PeriodSeconds(PERIOD_M1);
+   Levels(id, te, tx, e, s, g, PxDigits(Get(f, head, "entry")), STYLE_SOLID);
    Line(id + "t", te, e, tx, x, c, STYLE_SOLID, 2);
+   Signal(id + "a", te, e, buy);
+   ExitMark(id + "x", tx, x, c);
    Text(id + "l", tx, x, lab, c);
+  }
+
+//+------------------------------------------------------------------+
+//| A trade from RTS's own track record, on your prices (dotted).    |
+//+------------------------------------------------------------------+
+void DrawRecord(string &f[], string &head[], const string id)
+  {
+   datetime te = StringToTime(Get(f, head, "entry_time"));
+   datetime tx = StringToTime(Get(f, head, "exit_time"));
+   double e = Num(f, head, "entry"), x = Num(f, head, "exit");
+   if(te == 0 || e <= 0)
+      return;
+   bool buy = Get(f, head, "direction") == "BUY";
+   Line(id + "t", te, e, tx, x, InpRecordColor, STYLE_DOT, 2);
+   Signal(id + "a", te, e, buy);
+   ExitMark(id + "x", tx, x, InpRecordColor);
+   Text(id + "l", tx, x, Pick(Get(f, head, "label_bg"), Get(f, head, "label_en")), InpRecordColor);
   }
 
 //+------------------------------------------------------------------+
@@ -219,7 +306,7 @@ void Refresh(bool force)
    int nl = StringSplit(text, '\n', lines);
 
    ObjectsDeleteAll(0, RTS_PREFIX);
-   string status = "", note = "", mtitle = "";
+   string status = "", note = "", mtitle = "", rtitle = "";
    string head[];
    int nh = 0, corner = 2, k = 0;
    string morning[];
@@ -242,6 +329,12 @@ void Refresh(bool force)
             note = Pick(f[2], f[3]);
          if(nf >= 4 && f[1] == "morning")
             mtitle = Pick(f[2], f[3]);
+         if(nf >= 4 && f[1] == "record")
+            rtitle = Pick(f[2], f[3]);
+         if(nf >= 4 && f[1] == "stop_word")
+            g_stop_word = Pick(f[2], f[3]);
+         if(nf >= 4 && f[1] == "target_word")
+            g_target_word = Pick(f[2], f[3]);
          continue;
         }
       if(nh == 0)
@@ -269,9 +362,13 @@ void Refresh(bool force)
         }
       else if(kind == "trade" && InpShowPast && TimeframeShown())
          DrawTrade(f, head, id);
+      else if(kind == "rts" && InpShowRecord && TimeframeShown())
+         DrawRecord(f, head, id);
      }
    CornerLabel(RTS_PREFIX + "c0", 0, status, InpTextColor);
    CornerLabel(RTS_PREFIX + "c1", 1, note, InpTextColor);
+   if(InpShowRecord && rtitle != "")
+      CornerLabel(RTS_PREFIX + "rt", corner++, rtitle, InpRecordColor);
    if(!TimeframeShown())
       CornerLabel(RTS_PREFIX + "tf", corner++, Pick("Рисува се само на M1-H1.", "Drawn on M1-H1 only."), InpTextColor);
    if(ArraySize(morning) > 0)

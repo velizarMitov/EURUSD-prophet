@@ -44,6 +44,6 @@
  "forward": {"min_trades": 300, "deadline": "2027-06-30"},
  "scoring": {"alpha": 0.05, "family_size": 1, "block_days": 5, "resamples": 10000, "seed": 20261202,
              "declared_sd_r": 1.0},
- "export": {"subdir": "EURUSDProphet", "file": "rts_signals.tsv", "display_days": 20},
+ "export": {"subdir": "EURUSDProphet", "file": "rts_signals.tsv", "display_days": 0},
  "task": {"name": "EURUSDProphet-RTSInbox", "minute": 20}
 }

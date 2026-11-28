@@ -10,8 +10,10 @@ returns `export failed`.
 Rows (`kind`):
   today    the latest spot report's six rows while its session is still to come or running: entry, stop and
            target lines, labelled as RTS's unverified suggestion (owner decision 2026-11-28)
-  trade    the base trades of the last `display_days` report days, with exit and net result, or the reason
-           there was no trade
+  trade    the base trades of every received report (or of the last `display_days` report days when that is
+           above 0), with exit and net result, or the reason there was no trade
+  rts      every closed trade of RTS's own spot track record, placed on the owner's prices where our bars
+           first trade its entry and then its exit (reconciliation.csv): RTS's points, rule and our label
   morning  the latest Morning report's checked positions (corner)
 Every time is a Berlin bar label ("YYYY.MM.DD HH:MM"); every visible text is built here in Bulgarian and
 English. Trade words are RTS's own levels. There is no lot size and no promise.
@@ -33,6 +35,7 @@ COMMON_ENV = 'MT5_COMMON_FILES'
 FIELDS = ['kind', 'symbol', 'report_date', 'direction', 'entry_type', 'start', 'end', 'entry', 'stop', 'target',
           'status', 'entry_time', 'exit_time', 'exit', 'net_pips', 'net_r', 'label_bg', 'label_en']
 REASON = {'target': ('цел', 'target'), 'stop': ('стоп', 'stop'), 'time': ('изход по време', 'time exit')}
+RECON_BG = {'confirmed': 'потвърдена', 'different exit': 'друг изход', 'not reproducible': 'невъзпроизводима'}
 STATUS = {'entry not reached': 'входът не е достигнат', 'no price data': 'няма ценови данни',
           'open beyond stop': 'отваряне отвъд стопа', 'price mismatch': 'цената не съвпада с MT5',
           'levels out of order': 'нивата са объркани', 'npr': 'без препоръка (NPR)', 'pending': 'предстои'}
@@ -76,6 +79,10 @@ def texts(cfg: dict, n: int, v: str) -> dict:
             'note': ('Нивата са предложения на RTS, не сигнал на този проект. Резултатите са нето от спреда.',
                      'Levels are RTS\'s suggestions, not this project\'s signal. Results are net of spread.'),
             'morning': ('RTS сутрешни позиции (само информация)', 'RTS morning positions (information only)'),
+            'record': ('Пунктир: сделка от отчета на RTS (брутни точки по техните думи)',
+                       "Dotted: a trade from RTS's own record (gross points as they state them)"),
+            'stop_word': ('СТОП', 'STOP'),
+            'target_word': ('ЦЕЛ (TP)', 'TARGET (TP)'),
             'other_symbol': (f'Този индикатор е за {syms}.', f'This indicator is for {syms}.')}
 
 
@@ -99,7 +106,7 @@ def _trade_label(r: dict, nd: int) -> tuple:
 
 
 def build(cfg: dict, recs: pd.DataFrame, base: pd.DataFrame, morning: pd.DataFrame, n_forward: int,
-          now_label: pd.Timestamp) -> str:
+          now_label: pd.Timestamp, rts: pd.DataFrame | None = None) -> str:
     from .rules import session
     v = verdict(cfg)
     lines = ['\t'.join(['#meta', 'version=1', f'generated_utc={datetime.now(timezone.utc):%Y.%m.%d %H:%M}',
@@ -116,7 +123,8 @@ def build(cfg: dict, recs: pd.DataFrame, base: pd.DataFrame, morning: pd.DataFra
         dates = sorted(recs['report_date'].unique())
         latest = dates[-1]
         s_latest = session(latest)
-        for d in dates[-int(cfg['export']['display_days']):]:
+        keep = int(cfg['export']['display_days'])
+        for d in (dates[-keep:] if keep > 0 else dates):
             s = session(d)
             for rec in recs[recs['report_date'] == d].to_dict('records'):
                 pair, nd = rec['pair'], digits(cfg, rec['pair'])
@@ -142,6 +150,23 @@ def build(cfg: dict, recs: pd.DataFrame, base: pd.DataFrame, morning: pd.DataFra
                               net_r=t.get('net_r', 0))
                     row['label_bg'], row['label_en'] = _trade_label(lb, nd)
                 rows.append(row)
+    for r in (rts.to_dict('records') if rts is not None and len(rts) else []):
+        if not str(r.get('entry_time', '')) or str(r.get('entry_time')) == 'nan':
+            continue
+        nd = digits(cfg, r['pair'])
+        side = 'BUY' if r['side'] == 'buy' else 'SELL'
+        lb = RECON_BG.get(r['label'], r['label'])
+        pts = float(r['rts_points'])
+        row = {k: '' for k in FIELDS}
+        row.update(kind='rts', symbol=r['symbol'], report_date=str(r['entry_date']).replace('-', '.'), direction=side,
+                   entry_type=f"rule{r['rule']}", status=r['label'], entry_time=lab(r['entry_time']),
+                   exit_time=lab(r['exit_time']), entry=px(r['entry'], nd), exit=px(r['exit'], nd),
+                   net_pips=f'{pts:.0f}',
+                   label_bg=f"RTS отчет: {side} {px(r['entry'], nd)} → {px(r['exit'], nd)} · {pts:+.0f} т. · "
+                            f"правило {r['rule']} · {lb}",
+                   label_en=f"RTS record: {side} {px(r['entry'], nd)} → {px(r['exit'], nd)} · {pts:+.0f} pts · "
+                            f"rule {r['rule']} · {r['label']}")
+        rows.append(row)
     if len(morning):
         m = morning[morning['report_date'] == morning['report_date'].max()]
         m = m[m['checked'] == 'true']
@@ -185,7 +210,9 @@ def gather(cfg: dict, now_label=None) -> tuple:
     morning = pd.DataFrame(read_csv(rpath(cfg, MORNING)))
     c = committed_day(cfg)
     n = len(forward_eligible(cfg, c)) if c is not None else 0
-    return recs, base, morning, n, now
+    from .reconcile import RECON
+    rts = pd.DataFrame(read_csv(rpath(cfg, RECON)))
+    return recs, base, morning, n, now, rts
 
 
 def rebuild(cfg: dict | None = None, env=None, now_label=None) -> str:

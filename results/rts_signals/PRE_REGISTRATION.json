@@ -3,7 +3,7 @@
  "base_trade": "src/rts_signals/simulate.py: Rule 0 with proportionality or Rule 1 guerilla, stop / target / time stop 16:00 New York (Friday 12:00), a bar touching both is the stop, M1 bid bars; net = gross less the recorded bar spread once (buy at entry, sell at exit); R = |entry - stop|",
  "cell": "rts_spot_net_r",
  "change": "rts-signals",
- "config_digest": "fe98518108a2bdd4a7dd38a3c525d0bd49fe2229766524a9571212e9c1ea57e7",
+ "config_digest": "038e18ce1183d64c9fa175f966d3630abd8d6c9cdfc4d8d976b895c5aa4e8901",
  "cost": "Net of the recorded MT5 bar spread only; slippage, swap and commission are not modelled — not a trading result.",
  "drop_is_not_failure": "A DROP means no detectable edge net of spread at this sample size, not proof of none.",
  "facts": [

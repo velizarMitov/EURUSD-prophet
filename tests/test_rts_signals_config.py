@@ -14,7 +14,7 @@ def test_config_loads_with_six_pairs():
     assert cfg['forward'] == {'min_trades': 300, 'deadline': '2027-06-30'}
     sc = cfg['scoring']
     assert (sc['alpha'], sc['block_days'], sc['resamples'], sc['seed']) == (0.05, 5, 10000, 20261202)
-    assert cfg['export']['display_days'] == 20 and cfg['task']['minute'] == 20
+    assert cfg['export']['display_days'] == 0 and cfg['task']['minute'] == 20
     assert CELL == 'rts_spot_net_r'
     assert pair_by_symbol(cfg)['USDJPY']['name'] == 'YEN'
 

@@ -92,8 +92,8 @@
 
 ## 6. Chart (spec chart-display)
 
-- [x] 6.1 Write `export.py`, which rebuilds `rts_signals.tsv` with today's levels, the last 20 days' trades and
-  the Morning positions, all texts in Bulgarian and English. Verify with `tests/test_rts_signals_export.py`:
+- [x] 6.1 Write `export.py`, which rebuilds `rts_signals.tsv` with today's levels, every past base trade, RTS's own
+  track-record trades and the Morning positions, all texts in Bulgarian and English. Verify with `tests/test_rts_signals_export.py`:
   - the 2026-11-25 USDJPY row has the right levels;
   - labels start with `RTS:` and today's ends `непроверено`;
   - a failed write reports `export failed`;
