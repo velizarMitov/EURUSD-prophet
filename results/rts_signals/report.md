@@ -2,6 +2,12 @@
 
 > Net of the recorded MT5 bar spread only; slippage, swap and commission are not modelled — not a trading result.
 
-_Generated 2026-11-29 07:20 UTC_
+_Generated 2026-11-29 08:20 UTC_
 
-**The pre-registration is not committed yet: no forward trade counts.** / Предварителната регистрация още не е в git — нищо не се брои.
+Counting from report dates after 2026-11-29 (pre-registration commit, Berlin label clock).
+
+## Forward trades: 0 / 300
+
+Business days without a settled spot report: 0.
+
+**not scored yet** — results stay hidden until the one scoring. / още не е оценено.
