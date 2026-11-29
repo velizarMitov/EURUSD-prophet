@@ -642,3 +642,4 @@ run_at,status,mt5,phase,forecasts,gaps,settled,failures,note
 2026-11-29T10:01:04+00:00,mt5 unreachable,False,registered,0,0,0,2,"{""instruments"": {}}"
 2026-11-29T11:01:02+00:00,mt5 unreachable,False,registered,0,0,0,2,"{""instruments"": {}}"
 2026-11-29T12:01:02+00:00,mt5 unreachable,False,registered,0,0,0,2,"{""instruments"": {}}"
+2026-11-29T13:01:04+00:00,mt5 unreachable,False,registered,0,0,0,2,"{""instruments"": {}}"
