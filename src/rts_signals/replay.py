@@ -31,13 +31,17 @@ from .rules import load_rules, session
 from .simulate import data_problem
 
 
-def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None = None) -> list:
+def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None = None, check: bool = True,
+                   state_out: dict | None = None) -> list:
+    """`check=False` with `state_out` replays a session still running (contingency.py): the data check is
+    skipped, and the open position and armed anchors at the last bar are written to `state_out` before the
+    open position is closed at that bar."""
     rules = rules or load_rules()
     if rec['direction'] == 'NPR':
         return []
     s = session(rec['report_date'], rules)
     w = bars[(bars.index >= s['open']) & (bars.index < s['end'])]
-    if data_problem(w, s, cfg):
+    if not len(w) or (check and data_problem(w, s, cfg)):
         return []
     p = cfg['pairs'][rec['pair']]
     pip = p['pip']
@@ -58,7 +62,7 @@ def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None 
 
     o = op[0]
     gap = (o - close) / pip * d
-    if gap <= -r5['gap_points']:
+    if gap <= -r5['gap_points'] and not npr_entry:          # NPR in the entry allows only Rules 2 and 4
         st['r5_level'] = o - d * r5['extra_points'] * pip
     elif gap >= r2['gap_same_direction_points'] and not (friday and not r2['friday_spot']) and not npr_entry:
         pos = opened(d, o, o - d * r2['stop_points'] * pip, o + d * r2['target_points'] * pip, 2, 0)
@@ -144,6 +148,8 @@ def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None 
                 st['pending'] = None
             st['anchor2'] = st['anchor4'] = None
             d = side
+    if state_out is not None:
+        state_out.update(pos=pos, st=st, d=d, npr_entry=npr_entry, friday=friday, pip=pip)
     if pos is not None:
         px = cl[-1]
         trades.append({'side': 'buy' if pos['side'] > 0 else 'sell', 'rule': pos['rule'], 'entry': pos['entry'],

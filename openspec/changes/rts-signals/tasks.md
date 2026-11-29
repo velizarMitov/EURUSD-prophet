@@ -104,6 +104,13 @@
   - a test finds no order functions;
   - the uninstall, run against a fake APPDATA, leaves the other Prophet indicators untouched.
 
+- [x] 6.3 Add the contingency layer (owner request 2026-11-28): `contingency.py` returns today's Rules 2-5
+  levels from the replay engine's state (preview before the open), `export.py` writes them as `rule` rows, and
+  `ProphetRTS.mq5` draws them dashed. Verify with `tests/test_rts_signals_contingency.py`:
+  - the 11/25 EURO preview arms Rule 2 at 1.0935 and Rule 4 at 1.1055;
+  - no Rule 2 on a Friday, and only Rules 2 and 4 under NPR in the entry;
+  - the live state after a filled guerilla, and after a Rule 4 reversal.
+
 ## 7. Task, docs and integration
 
 - [x] 7.1 Write `run.py` (fetch → parse → simulate settled sessions → ledger → export) and

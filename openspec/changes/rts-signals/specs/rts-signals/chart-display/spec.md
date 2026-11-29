@@ -55,6 +55,20 @@ switchable in the indicator's settings.
 - **WHEN** RTS's record lists `11/23/26 GBP/USD Sold 1.3081 0 ... 1.3024 57` and it is confirmed
 - **THEN** the chart shows a dotted line from 1.3081 to 1.3024 labelled `RTS отчет: SELL 1.3081 → 1.3024 · +57 т. · правило 0 · потвърдена`
 
+### Requirement: Contingency levels layer
+While the latest spot session is to come or running, the chart SHALL show the levels where RTS's Rules 2-5
+would act, dashed and labelled `непроверено`, built from `rules.json` by the full-rules replay engine. It
+SHALL be descriptive only and never counted. Before the open it SHALL be a preview from the report; after it,
+the state at the last cached bar, whose time the corner SHALL show. It SHALL be switchable.
+
+#### Scenario: Guerilla preview
+- **WHEN** the 11/25 EURO report says SELL, close 1.0975, guerilla 1.1009, before the open
+- **THEN** the chart shows `П2` SELL at 1.0935 (stop 1.0975, target 1.0875) and `П4` BUY at 1.1055 (stop 1.1011, target 1.1103)
+
+#### Scenario: NPR in the entry
+- **WHEN** a report has NPR in the entry column only
+- **THEN** only Rule 2 and Rule 4 levels are shown
+
 ### Requirement: Read-only indicator
 `mql5/Indicators/ProphetRTS.mq5` SHALL only read the chart file and draw objects. It SHALL draw only on charts
 of the six spot pairs, at H1 and below. It SHALL never place, modify or close an order. It SHALL contain no

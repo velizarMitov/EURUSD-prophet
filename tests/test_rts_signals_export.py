@@ -42,7 +42,7 @@ def test_today_rows_for_the_latest_report(cfg):
     assert jpy['start'] == '2026.11.26 00:00' and jpy['end'] == '2026.11.26 22:00'
     eur = next(x for x in r if x['symbol'] == 'EURUSD' and x['kind'] == 'today')
     assert eur['label_bg'] == 'RTS: SELL 1.1009 (партизански) · стоп 1.1044 · цел 1.0968 · непроверено'
-    assert all(x['label_bg'].startswith('RTS:') and x['label_en'].startswith('RTS:') for x in r)
+    assert all(x['label_bg'].startswith('RTS:') and x['label_en'].startswith('RTS:') for x in r if x['kind'] != 'rule')
     assert all(x['label_bg'].endswith('непроверено') for x in r if x['kind'] == 'today')
     assert '40 / 300 · няма присъда' in text
     assert sum(x['kind'] == 'trade' for x in r) == 6                    # the 11/23 report's rows are past
@@ -86,3 +86,17 @@ def test_rts_record_rows_and_all_days(cfg):
     assert g['label_bg'] == 'RTS отчет: SELL 1.3081 → 1.3024 · +57 т. · правило 0 · потвърдена'
     assert sum(x['kind'] == 'trade' for x in r) == 12              # every received report day, not a window
     assert 'lot' not in text.lower()
+
+
+def test_rule_rows_preview_before_the_open(cfg):
+    before_open = pd.Timestamp('2026-11-25 23:30', tz='UTC')
+    r, text = rows(build(cfg, recs(cfg), pd.DataFrame(), pd.DataFrame(), 0, before_open))
+    eur = [x for x in r if x['kind'] == 'rule' and x['symbol'] == 'EURUSD']
+    got = {(x['entry_type'], x['status']): (x['direction'], x['entry'], x['stop'], x['target']) for x in eur}
+    assert got[('rule2', 'armed')] == ('SELL', '1.0935', '1.0975', '1.0875')
+    assert got[('rule4', 'armed')] == ('BUY', '1.1055', '1.1011', '1.1103')
+    assert got[('rule5', 'gap_against')][:2] == ('BUY', '1.1015')
+    assert all(x['start'] == '2026.11.26 00:00' and x['end'] == '2026.11.26 22:00' for x in eur)
+    assert 'преди отварянето' in text
+    assert all(x['label_bg'].endswith('непроверено') or x['status'] == 'gap_against' for x in eur)
+    assert not any(x['kind'] == 'rule' for x in r if x['report_date'] == '2026.11.23')   # past days: none

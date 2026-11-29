@@ -12,6 +12,8 @@ Rows (`kind`):
            target lines, labelled as RTS's unverified suggestion (owner decision 2026-11-28)
   trade    the base trades of every received report (or of the last `display_days` report days when that is
            above 0), with exit and net result, or the reason there was no trade
+  rule     today's contingency levels, Rules 2-5 (contingency.py; descriptive, never scored): the level, the
+           position RTS's rule would take there, and the condition, as of the last cached bar
   rts      every closed trade of RTS's own spot track record, placed on the owner's prices where our bars
            first trade its entry and then its exit (reconciliation.csv): RTS's points, rule and our label
   morning  the latest Morning report's checked positions (corner)
@@ -86,6 +88,40 @@ def texts(cfg: dict, n: int, v: str) -> dict:
             'other_symbol': (f'Този индикатор е за {syms}.', f'This indicator is for {syms}.')}
 
 
+RULE_NAME = {2: ('П2 бягащ ход', 'R2 runaway'), 3: ('П3 възстановяване', 'R3 recovery'),
+             4: ('П4 обръщане', 'R4 reversal'), 5: ('П5 обратен гап', 'R5 opposite gap')}
+
+
+def _rule_label(lv: dict, nd: int, rules: dict) -> tuple:
+    n = lv['rule']
+    nb, ne = RULE_NAME[n]
+    L, sd = px(lv['level'], nd), lv['side']
+    lv_s, lv_t = px(lv['stop'], nd), px(lv['target'], nd)
+    tail_bg = f'{sd} · стоп {lv_s} · цел {lv_t} · непроверено'
+    tail_en = f'{sd} · stop {lv_s} · target {lv_t} · unverified'
+    c = lv['cond']
+    if c == 'armed':
+        return f'{nb} · при {L}: {tail_bg}', f'{ne} · at {L}: {tail_en}'
+    if c == 'open':
+        return (f'{nb} · активна по правилата на RTS: {sd} {L} · стоп {lv_s} · цел {lv_t} · непроверено',
+                f'{ne} · active under RTS rules: {sd} {L} · stop {lv_s} · target {lv_t} · unverified')
+    if c == 'after_target':
+        return (f'{nb} · ако целта е взета и цената стигне {L}: {tail_bg}',
+                f'{ne} · if the target is hit and the price reaches {L}: {tail_en}')
+    if c == 'after_stop':
+        return (f'{nb} · ако стопът е ударен и цената се върне до {L}: {tail_bg}',
+                f'{ne} · if the stop is hit and the price returns to {L}: {tail_en}')
+    if c == 'gap_against':
+        x = rules['rule5']['extra_points']
+        return (f'{nb} · отваряне отвъд {L}: съветът отпада; още {x} т. → обръщане {sd}',
+                f'{ne} · an open beyond {L}: the advice is void; {x} more points → reverse {sd}')
+    r2 = rules['rule2']
+    return (f"{nb} · отваряне отвъд {L}: {sd} на отварянето · стоп {r2['stop_points']} т. · цел "
+            f"{r2['target_points']} т. · непроверено",
+            f"{ne} · an open beyond {L}: {sd} at the open · stop {r2['stop_points']} pts · target "
+            f"{r2['target_points']} pts · unverified")
+
+
 def _today_label(r: dict, nd: int) -> tuple:
     if r['status'] == 'npr':
         return 'RTS: NPR · без препоръка · непроверено', 'RTS: NPR · no position recommended · unverified'
@@ -106,16 +142,16 @@ def _trade_label(r: dict, nd: int) -> tuple:
 
 
 def build(cfg: dict, recs: pd.DataFrame, base: pd.DataFrame, morning: pd.DataFrame, n_forward: int,
-          now_label: pd.Timestamp, rts: pd.DataFrame | None = None) -> str:
-    from .rules import session
+          now_label: pd.Timestamp, rts: pd.DataFrame | None = None, bars: dict | None = None) -> str:
+    """`bars` maps a symbol to its cached M1 bars; without it the contingency levels are the pre-open preview."""
+    from .contingency import live_levels
+    from .rules import load_rules, session
+    rules = load_rules()
     v = verdict(cfg)
     lines = ['\t'.join(['#meta', 'version=1', f'generated_utc={datetime.now(timezone.utc):%Y.%m.%d %H:%M}',
                         f'forward_trades={n_forward}', f"min_trades={cfg['forward']['min_trades']}",
                         f"verdict={v or 'none'}"])]
-    for k, (bg, en) in texts(cfg, n_forward, v).items():
-        lines.append('\t'.join(['#text', k, bg, en]))
-    lines.append('\t'.join(FIELDS))
-    rows = []
+    rows, asof = [], set()
     if len(recs):
         recs = recs.copy()
         recs['report_date'] = recs['report_date'].astype(str)
@@ -137,6 +173,18 @@ def build(cfg: dict, recs: pd.DataFrame, base: pd.DataFrame, morning: pd.DataFra
                 if d == latest and now_label < s_latest['end']:
                     row.update(kind='today', status='npr' if str(rec.get('npr')).lower() == 'true' else 'unverified')
                     row['label_bg'], row['label_en'] = _today_label(dict(rec, status=row['status']), nd)
+                    sym = row['symbol']
+                    lvls, t_state = live_levels(cfg, rec, None if bars is None else bars.get(sym), now_label, rules)
+                    asof.add(t_state)
+                    t0 = max(s['open'], t_state) if t_state is not None else s['open']
+                    for lv in lvls:
+                        rr = {k: '' for k in FIELDS}
+                        rr.update(kind='rule', symbol=sym, report_date=row['report_date'], direction=lv['side'],
+                                  entry_type=f"rule{lv['rule']}", start=lab(t0), end=row['end'],
+                                  entry=px(lv['level'], nd), stop=px(lv['stop'], nd), target=px(lv['target'], nd),
+                                  status=lv['cond'])
+                        rr['label_bg'], rr['label_en'] = _rule_label(lv, nd, rules)
+                        rows.append(rr)
                 else:
                     st = t.get('status', 'pending') if t else 'pending'
                     row.update(kind='trade', status=st)
@@ -178,6 +226,17 @@ def build(cfg: dict, recs: pd.DataFrame, base: pd.DataFrame, morning: pd.DataFra
                        label_en=f"{r['pair']} {r['position']} since {r['signal_date']} at {r['signal_rate']} "
                                 f"({float(r['gain_pct']):+.2f}%)")
             rows.append(row)
+    t_known = sorted(t for t in asof if t is not None)
+    rules_text = ((f'Пунктир: правила 2–5 на RTS за днес, състояние към {lab(t_known[-1])} (обновява се в :20 всеки '
+                   'час). Само описателно, не се брои.',
+                   f'Dashed: RTS Rules 2–5 for today, state as of {lab(t_known[-1])} (updated hourly at :20). '
+                   'Descriptive only, never counted.') if t_known else
+                  ('Пунктир: правила 2–5 на RTS за днес, преди отварянето. Само описателно, не се брои.',
+                   'Dashed: RTS Rules 2–5 for today, before the open. Descriptive only, never counted.'))
+    tx = dict(texts(cfg, n_forward, v), rules=rules_text)
+    for k, (bg, en) in tx.items():
+        lines.append('\t'.join(['#text', k, bg, en]))
+    lines.append('\t'.join(FIELDS))
     for row in rows:
         lines.append('\t'.join(str(row[k]).replace('\t', ' ') for k in FIELDS))
     return '\n'.join(lines) + '\n'
@@ -212,7 +271,9 @@ def gather(cfg: dict, now_label=None) -> tuple:
     n = len(forward_eligible(cfg, c)) if c is not None else 0
     from .reconcile import RECON
     rts = pd.DataFrame(read_csv(rpath(cfg, RECON)))
-    return recs, base, morning, n, now, rts
+    from .bars import load
+    bars = {p['symbol']: load(cfg, p['symbol']) for p in cfg['pairs'].values()}
+    return recs, base, morning, n, now, rts, bars
 
 
 def rebuild(cfg: dict | None = None, env=None, now_label=None) -> str:

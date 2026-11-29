@@ -2296,7 +2296,10 @@ append-only caches.
   - **today's levels as soon as they arrive**, labelled `RTS: … непроверено` (owner decision 2026-11-28);
   - every past base trade coloured by the net result, and (switchable) every trade of RTS's own track
     record, dotted, where our prices traded its entry and exit;
-  - the Morning positions and `N / 300 · няма присъда` in the corner.
+  - the Morning positions and `N / 300 · няма присъда` in the corner;
+  - (switchable) **today's Rules 2-5 levels**, dashed (`src/rts_signals/contingency.py`): a preview before
+    the open, then the replay engine's state at the last cached bar, so it can lag by up to an hour.
+    Descriptive only, never counted.
 - The chart file never carries a lot size or a promise.
 
 ---

@@ -16,11 +16,13 @@
 //|         there was no trade                                        |
 //| rts     every trade of RTS's own spot track record, placed where  |
 //|         your prices traded its entry and exit (dotted)            |
+//| rule    today's RTS Rules 2-5 levels (dashed, descriptive only):  |
+//|         where a rule would act and what it would do there         |
 //| morning RTS's Morning report positions in the corner              |
 //| Drawn on EURUSD, GBPUSD, AUDUSD, USDJPY, USDCHF, USDCAD, M1-H1.   |
 //+------------------------------------------------------------------+
 #property copyright   "EUR/USD Prophet"
-#property version     "1.00"
+#property version     "1.10"
 #property description "RTS spot levels and their outcome on your prices (display only)."
 #property description "Third-party suggestions; no verdict until the forward test is scored."
 #property indicator_chart_window
@@ -48,6 +50,11 @@ input color            InpTextColor   = clrSilver;         // Corner text
 input bool             InpShowPast    = true;              // Show past trades (our check)
 input bool             InpShowRecord  = true;              // Show RTS's own track record
 input color            InpRecordColor = clrGoldenrod;      // RTS record trades
+input bool             InpShowRules   = true;              // Show today's Rules 2-5 levels
+input color            InpRule2Color  = clrDeepSkyBlue;    // Rule 2 (runaway)
+input color            InpRule3Color  = clrViolet;         // Rule 3 (recovery)
+input color            InpRule4Color  = clrOrange;         // Rule 4 (reversal)
+input color            InpRule5Color  = clrKhaki;          // Rule 5 (opposite gap)
 input ENUM_BASE_CORNER InpCorner      = CORNER_LEFT_UPPER; // Status corner
 input int              InpFontSize    = 8;                 // Font size
 
@@ -221,6 +228,44 @@ void DrawToday(string &f[], string &head[], const string id)
   }
 
 //+------------------------------------------------------------------+
+//| A Rules 2-5 level for today (dashed; descriptive only).          |
+//+------------------------------------------------------------------+
+color RuleColor(const string rule)
+  {
+   if(rule == "rule2")
+      return InpRule2Color;
+   if(rule == "rule3")
+      return InpRule3Color;
+   if(rule == "rule4")
+      return InpRule4Color;
+   return InpRule5Color;
+  }
+
+void DrawRule(string &f[], string &head[], const string id)
+  {
+   datetime t0 = StringToTime(Get(f, head, "start"));
+   datetime t1 = StringToTime(Get(f, head, "end"));
+   double e = Num(f, head, "entry"), s = Num(f, head, "stop"), g = Num(f, head, "target");
+   string cond = Get(f, head, "status");
+   color c = RuleColor(Get(f, head, "entry_type"));
+   bool buy = Get(f, head, "direction") == "BUY";
+   string lab = Pick(Get(f, head, "label_bg"), Get(f, head, "label_en"));
+   if(t1 <= t0 || e <= 0)
+      return;
+   if(cond == "open")                            // a rule-based position held now: full levels, dashed
+     {
+      Levels(id, t0, t1, e, s, g, PxDigits(Get(f, head, "entry")), STYLE_DASH);
+      Line(id + "e", t0, e, t1, e, c, STYLE_DASH, 2);
+      Signal(id + "a", t0, e, buy);
+      Text(id + "l", t0, e, lab, c);
+      return;
+     }
+   ENUM_LINE_STYLE st = (cond == "gap_against" || cond == "gap_with") ? STYLE_DOT : STYLE_DASH;
+   Line(id + "e", t0, e, t1, e, c, st, 1);
+   Text(id + "l", t0, e, lab, c);
+  }
+
+//+------------------------------------------------------------------+
 //| A past base trade, or the reason it did not happen.              |
 //+------------------------------------------------------------------+
 void DrawTrade(string &f[], string &head[], const string id)
@@ -306,9 +351,10 @@ void Refresh(bool force)
    int nl = StringSplit(text, '\n', lines);
 
    ObjectsDeleteAll(0, RTS_PREFIX);
-   string status = "", note = "", mtitle = "", rtitle = "";
+   string status = "", note = "", mtitle = "", rtitle = "", ruletitle = "";
    string head[];
    int nh = 0, corner = 2, k = 0;
+   bool has_rules = false;
    string morning[];
    ArrayResize(morning, 0);
    for(int i = 0; i < nl; i++)
@@ -331,6 +377,8 @@ void Refresh(bool force)
             mtitle = Pick(f[2], f[3]);
          if(nf >= 4 && f[1] == "record")
             rtitle = Pick(f[2], f[3]);
+         if(nf >= 4 && f[1] == "rules")
+            ruletitle = Pick(f[2], f[3]);
          if(nf >= 4 && f[1] == "stop_word")
             g_stop_word = Pick(f[2], f[3]);
          if(nf >= 4 && f[1] == "target_word")
@@ -364,9 +412,16 @@ void Refresh(bool force)
          DrawTrade(f, head, id);
       else if(kind == "rts" && InpShowRecord && TimeframeShown())
          DrawRecord(f, head, id);
+      else if(kind == "rule" && InpShowRules && TimeframeShown())
+        {
+         DrawRule(f, head, id);
+         has_rules = true;
+        }
      }
    CornerLabel(RTS_PREFIX + "c0", 0, status, InpTextColor);
    CornerLabel(RTS_PREFIX + "c1", 1, note, InpTextColor);
+   if(has_rules && ruletitle != "")
+      CornerLabel(RTS_PREFIX + "ru", corner++, ruletitle, InpRule2Color);
    if(InpShowRecord && rtitle != "")
       CornerLabel(RTS_PREFIX + "rt", corner++, rtitle, InpRecordColor);
    if(!TimeframeShown())
