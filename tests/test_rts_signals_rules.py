@@ -32,11 +32,18 @@ def test_late_october_mismatch_week():
 
 
 def test_sessions():
-    s = session('2026-11-25')            # Wednesday -> Thursday session
-    assert s['open'] == U('2026-11-26 00:00') and s['end'] == U('2026-11-26 22:00') and not s['friday_close']
+    s = session('2026-11-24')            # Tuesday -> Wednesday session
+    assert s['open'] == U('2026-11-25 00:00') and s['end'] == U('2026-11-25 22:00') and not s['friday_close']
+    assert s['rule2_off_from'] is None and not s['holiday_extended']
     s = session('2026-11-19')            # Thursday -> Friday, noon close
     assert s['trade_date'] == pd.Timestamp('2026-11-20') and s['friday_close']
-    assert s['end'] == U('2026-11-20 18:00')
+    assert s['end'] == U('2026-11-20 18:00') and s['rule2_off_from'] == s['open']
+    s = session('2026-11-25')            # Wednesday, Thanksgiving tomorrow -> runs to Friday noon
+    assert s['trade_date'] == pd.Timestamp('2026-11-26') and s['holiday_extended'] and s['friday_close']
+    assert s['open'] == U('2026-11-26 00:00') and s['end'] == U('2026-11-27 18:00')
+    assert s['rule2_off_from'] == U('2026-11-27 00:00')     # Rule 2 still allowed on the Thursday
+    s = session('2026-12-24')            # Christmas is a Friday: not extended over the weekend
+    assert not s['holiday_extended'] and s['end'] == U('2026-12-25 18:00')
     s = session('2026-11-20')            # Friday -> Monday
     assert s['trade_date'] == pd.Timestamp('2026-11-23') and s['end'] == U('2026-11-23 22:00')
 

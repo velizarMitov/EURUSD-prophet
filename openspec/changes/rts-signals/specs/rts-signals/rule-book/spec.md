@@ -24,7 +24,13 @@ only this definition. The numbers are:
 ### Requirement: Session clock
 RTS times SHALL be read on the New York clock and converted to the Berlin bar-label clock for each date. This
 covers the 16:00 close, the 18:00 open and the Friday 12:00 spot close. Daylight-saving mismatch weeks SHALL
-convert correctly.
+convert correctly. A session whose trade day is a Monday-Thursday US market holiday listed in the definition
+SHALL run on to the close of the next trading day, because RTS issues no report on the holiday. A Friday
+holiday SHALL NOT extend a session over the weekend.
+
+#### Scenario: Holiday session
+- **WHEN** the session of the 2026-11-25 report is built, with Thanksgiving on 2026-11-26
+- **THEN** it ends at 12:00 New York on Friday 2026-11-27, and Rule 2 stays allowed until the Friday session opens
 
 #### Scenario: Normal week
 - **WHEN** the open of a session in a normal November week is converted

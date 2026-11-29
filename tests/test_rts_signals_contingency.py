@@ -93,3 +93,22 @@ def test_before_the_open_or_without_bars_is_the_preview(cfg):
 def test_npr_in_the_entry_allows_only_rules_2_and_4(cfg):
     lv = preview(cfg, rec(npr='true', entry_type='', entry='', stop='', target=''))
     assert {l['rule'] for l in lv} == {2, 4}
+
+
+def test_preview_shows_the_rule4_gap_and_a_far_guerilla_blocks_rule2(cfg):
+    r0 = by(preview(cfg, rec(entry_type='rule0', entry='1.0975', stop='1.1010', target='1.0900')))
+    assert r0[(4, 'gap_against')]['side'] == 'BUY' and r0[(4, 'gap_against')]['level'] == pytest.approx(1.1055)
+    g = by(preview(cfg, rec()))                    # off the close Rule 4 is armed at that level already
+    assert (4, 'gap_against') not in g and g[(4, 'armed')]['level'] == pytest.approx(1.1055)
+    far = by(preview(cfg, rec(entry='1.1030', stop='1.1065', target='1.0990')))   # 55 points from the close
+    assert (2, 'armed') not in far and (4, 'armed') in far
+
+
+def test_after_a_rule3_entry_a_stop_arms_rule2_not_rule3(cfg):
+    s = session('2026-11-24')
+    r = rec(report_date='2026-11-24', entry_type='rule0', entry='1.0975', stop='1.1010', target='1.0900')
+    b = bars_path(s, np.r_[np.linspace(1.0975, 1.1012, 30), np.linspace(1.1012, 1.0975, 30)])
+    g = by(live_levels(cfg, r, b, s['open'] + pd.Timedelta(hours=2))[0])
+    assert g[(3, 'open')]['level'] == pytest.approx(1.0975)
+    assert (3, 'after_stop') not in g
+    assert g[(2, 'after_stop')]['side'] == 'SELL' and g[(2, 'after_stop')]['level'] == pytest.approx(1.0970)

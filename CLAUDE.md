@@ -381,7 +381,8 @@ The exam is passed; a false-positive feature is now live capital risk. These rul
     - **The rule book is data.** `src/rts_signals/rules.json` holds every number, and its digest is
       pre-registered next to the config's. A changed number is a new hypothesis.
     - **The scored object is the base trade only**: Rule 0 (with proportionality) or Rule 1, stop, target,
-      time stop 16:00 New York (Friday 12:00), a tie counts as the stop, on M1 bid bars.
+      time stop 16:00 New York (Friday 12:00; a Mon–Thu US holiday in `rules.json` extends the session to the
+      next trading day's close), a tie counts as the stop, on M1 bid bars.
       - It is net of the recorded spread only, so no verdict is a trading result.
       - The Rules 2–5 replay and the reconciliation with RTS's track record are descriptive. November 2026:
         +151 points gross, about −214 net of the broker's spread at entry, 101 / 105 confirmed.

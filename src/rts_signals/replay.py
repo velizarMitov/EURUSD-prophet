@@ -4,21 +4,25 @@
 DESCRIPTIVE ONLY. It is never scored; the base trade (simulate.py) is the scored object.
 
 One position at a time per pair and session, gross on bid prices, every number from rules.json:
-  * start: Rule 5 when the open gaps `gap_points` against the direction (the advice is ignored; a further
+  * start: Rule 4 at the open when the open gaps `rule4.gap_opposite_points` against the direction (also under
+    NPR in the entry); Rule 5 when it gaps `gap_points` against the direction (the advice is ignored; a further
     `extra_points` reverses, with Rule 4's stop and target); a same-direction gap of
     `gap_same_direction_points` enters at the open as Rule 2; otherwise Rule 0 (with proportionality) or a
     pending Rule 1 guerilla. NPR in the entry column allows only Rules 2 and 4 off the close; NPR as the
     direction allows nothing.
   * Rule 2: flat, `trigger_points` beyond the last profitable exit (or beyond the close while a guerilla is
-    unfilled) in the trade direction -> same direction, stop/target 40/60. Never on a Friday in spot.
+    unfilled) in the trade direction -> same direction, stop/target 40/60. Never on a Friday in spot. A guerilla
+    more than `rule1.precedence_over_rule2_points` from the close takes precedence: no Rule 2 off the close then.
+    After a losing stop Rule 2 runs off the stop exit only when Rule 3 is not available.
   * Rule 3: after a losing stop, the price returns to that trade's entry -> re-enter with the same stop and
     target (38/44 when a distance is negative or <= 15 points). At most `max_losses_spot` losses on the
-    trade; never under NPR.
+    trade; never under NPR. With `consecutive: false` (RTS's page-1 note "Use Rule 3 only once in a single
+    session (unless separated by trades based on other rules)") a stopped Rule 3 is not re-entered again.
   * Rule 4: `trigger_points` against the direction from the last exit (or off the close while nothing was
     entered) -> reverse, stop/target 44/48.
   * The first rule-based entry kills the close and the recommended entry for the rest of the session.
   * A bar touching both stop and target is the stop. In an entry bar only the stop is checked. The session
-    ends at 16:00 New York (Friday 12:00): an open position exits at the last close. RTS itself may carry a
+    ends at 16:00 New York (Friday 12:00; a US market holiday extends it, rules.session): an open position exits at the last close. RTS itself may carry a
     position into the next session; such trades reconcile as `different exit`.
 Simultaneous triggers in one minute are taken in the order guerilla, Rule 3, Rule 2, Rule 4.
 """
@@ -46,7 +50,11 @@ def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None 
     p = cfg['pairs'][rec['pair']]
     pip = p['pip']
     r2, r3, r4, r5 = rules['rule2'], rules['rule3'], rules['rule4'], rules['rule5']
-    friday = s['friday_close']
+    r3_after = (0, 1, 3) if r3.get('consecutive', True) else (0, 1)
+    off2 = s.get('rule2_off_from')
+
+    def no2(i):                                              # Rule 2 is never used on a Friday in spot
+        return off2 is not None and not r2['friday_spot'] and t[i] >= off2
     d = 1 if rec['direction'] == 'BUY' else -1
     close = float(rec['close'])
     npr_entry = str(rec.get('npr')).lower() in ('true', '1')
@@ -62,9 +70,13 @@ def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None 
 
     o = op[0]
     gap = (o - close) / pip * d
-    if gap <= -r5['gap_points'] and not npr_entry:          # NPR in the entry allows only Rules 2 and 4
+    if gap <= -r4['gap_opposite_points']:                    # Rule 4 at the open, as usual (also under NPR)
+        pos = opened(-d, o, o + d * r4['stop_points'] * pip, o - d * r4['target_points'] * pip, 4, 0)
+        st['rule_based'] = True
+        d = -d
+    elif gap <= -r5['gap_points'] and not npr_entry:        # NPR in the entry allows only Rules 2 and 4
         st['r5_level'] = o - d * r5['extra_points'] * pip
-    elif gap >= r2['gap_same_direction_points'] and not (friday and not r2['friday_spot']) and not npr_entry:
+    elif gap >= r2['gap_same_direction_points'] and not no2(0) and not npr_entry:
         pos = opened(d, o, o - d * r2['stop_points'] * pip, o + d * r2['target_points'] * pip, 2, 0)
         st['rule_based'] = True
     elif npr_entry:
@@ -79,6 +91,8 @@ def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None 
     else:
         st['pending'] = float(rec['entry'])
         st['anchor2'] = st['anchor4'] = close
+        if abs(st['pending'] - close) / pip > rules['rule1']['precedence_over_rule2_points']:
+            st['anchor2'] = None                             # the far guerilla takes precedence over Rule 2
 
     def touched_up(i, lvl):
         return hi[i] >= lvl
@@ -106,10 +120,11 @@ def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None 
                 else:
                     st['anchor2'] = None
                     st['losses'] += 1
-                    if pos['rule'] in (0, 1, 3) and not npr_entry and st['losses'] < r3['max_losses_spot']:
+                    if pos['rule'] in r3_after and not npr_entry and st['losses'] < r3['max_losses_spot']:
                         st['last_loss'] = pos
-                    else:
+                    else:                                    # no Rule 3: a 40-point run still earns Rule 2
                         st['last_loss'] = None
+                        st['anchor2'] = px
                 pos = None
             continue
         cand = None
@@ -132,7 +147,7 @@ def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None 
                     tg = e + L['side'] * r3['fallback_target_points'] * pip
                 cand = (L['side'], e, sp, tg, 3)
                 st['last_loss'] = None
-        if cand is None and st['anchor2'] is not None and not (friday and not r2['friday_spot']):
+        if cand is None and st['anchor2'] is not None and not no2(i):
             lv = st['anchor2'] + d * r2['trigger_points'] * pip
             if touched_up(i, lv) if d > 0 else touched_dn(i, lv):
                 cand = (d, lv, lv - d * r2['stop_points'] * pip, lv + d * r2['target_points'] * pip, 2)
@@ -149,7 +164,7 @@ def replay_session(cfg: dict, rec: dict, bars: pd.DataFrame, rules: dict | None 
             st['anchor2'] = st['anchor4'] = None
             d = side
     if state_out is not None:
-        state_out.update(pos=pos, st=st, d=d, npr_entry=npr_entry, friday=friday, pip=pip)
+        state_out.update(pos=pos, st=st, d=d, npr_entry=npr_entry, friday=no2(len(w) - 1), pip=pip)
     if pos is not None:
         px = cl[-1]
         trades.append({'side': 'buy' if pos['side'] > 0 else 'sell', 'rule': pos['rule'], 'entry': pos['entry'],

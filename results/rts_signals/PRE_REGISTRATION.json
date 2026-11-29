@@ -1,6 +1,6 @@
 {
  "alpha": 0.05,
- "base_trade": "src/rts_signals/simulate.py: Rule 0 with proportionality or Rule 1 guerilla, stop / target / time stop 16:00 New York (Friday 12:00), a bar touching both is the stop, M1 bid bars; net = gross less the recorded bar spread once (buy at entry, sell at exit); R = |entry - stop|",
+ "base_trade": "src/rts_signals/simulate.py: Rule 0 with proportionality or Rule 1 guerilla, stop / target / time stop 16:00 New York (Friday 12:00; a Monday-Thursday US market holiday in rules.json extends the session to the next trading day close), a bar touching both is the stop, M1 bid bars; net = gross less the recorded bar spread once (buy at entry, sell at exit); R = |entry - stop|",
  "cell": "rts_spot_net_r",
  "change": "rts-signals",
  "config_digest": "038e18ce1183d64c9fa175f966d3630abd8d6c9cdfc4d8d976b895c5aa4e8901",
@@ -31,7 +31,7 @@
   "se": 0.07302967433402213
  },
  "registry": "results/rts_signals/rts_signals_hypothesis_log.csv",
- "rules_digest": "8e3226661f386a9f578b92ff19c428d4ad20432dbb4c9b4d7bff62cabf4c5daa",
+ "rules_digest": "21747ebd03ba6a71676988b279c75c2e5bf6507dfaf29ee15aaba4929cabac1a",
  "rules_file": "src/rts_signals/rules.json",
  "scope": "Net of the recorded spread only, not slippage, swap or commission. No verdict is a trading instruction. The family never touches another family's registry, the production models directory or config.json.",
  "statistic": "sum of net R / number of trades over the first scored trades",

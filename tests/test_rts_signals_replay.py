@@ -36,13 +36,44 @@ def test_no_rule2_on_friday():
     assert rules_of(tr) == [(0, 'sell', 'target')]
 
 
-def test_rule3_fallback_and_three_loss_cap():
+def test_rule3_fallback_and_only_once_in_a_row():
     r = rec('BUY', 1.0900, 1.0890, 1.0950, 1.0900)        # 10-point stop -> Rule 3 uses 38 / 44
     p = path(1.0900, 1.0889, 1.0900, 1.0861, 1.0900, 1.0861, 1.0900, 1.0861, 1.0900, 1.0895)
     tr = replay_session(CFG, r, bars('2026-11-24', p, 1.0900))
     r3 = [t for t in tr if t['rule'] == 3]
-    assert len(r3) == 2 and all(t['exit_reason'] == 'stop' for t in r3)
+    assert len(r3) == 1 and r3[0]['exit_reason'] == 'stop'   # "Use Rule 3 only once in a single session"
     assert r3[0]['exit'] == pytest.approx(1.0900 - 0.0038)
+    assert rules_of(tr) == [(0, 'buy', 'stop'), (3, 'buy', 'stop')]
+
+
+def test_rule2_after_a_stop_when_rule3_is_spent():
+    r = rec('BUY', 1.0900, 1.0890, 1.0950, 1.0900)
+    tr = replay_session(CFG, r, bars('2026-11-24', path(1.0900, 1.0889, 1.0900, 1.0861, 1.0970), 1.0900))
+    assert rules_of(tr) == [(0, 'buy', 'stop'), (3, 'buy', 'stop'), (2, 'buy', 'target')]
+    assert tr[2]['entry'] == pytest.approx(1.0862 + 0.0040) and tr[2]['exit'] == pytest.approx(1.0902 + 0.0060)
+
+
+def test_far_guerilla_takes_precedence_over_rule2():
+    far = rec('SELL', 1.0950, 1.0990, 1.0880, 1.0900)      # guerilla 50 points from the close
+    near = rec('SELL', 1.0930, 1.0970, 1.0880, 1.0900)     # 30 points: Rule 2 off the close stays armed
+    b = bars('2026-11-24', path(1.0900, 1.0840, 1.0790), 1.0900)
+    assert replay_session(CFG, far, b) == []
+    assert rules_of(replay_session(CFG, near, b))[0] == (2, 'sell', 'target')
+
+
+def test_opposite_gap_of_80_is_rule4_at_the_open():
+    r = rec('BUY', 1.0900, 1.0860, 1.0950, 1.0900)
+    b = bars('2026-11-24', path(1.0815, 1.0760), 1.0900)
+    tr = replay_session(CFG, r, b)
+    assert rules_of(tr) == [(4, 'sell', 'target')]
+    assert tr[0]['entry'] == pytest.approx(1.0815) and tr[0]['exit'] == pytest.approx(1.0815 - 0.0048)
+    assert rules_of(replay_session(CFG, dict(r, npr='true'), b)) == [(4, 'sell', 'target')]
+
+
+def test_rule2_on_the_thursday_of_a_holiday_session():
+    r = rec('SELL', 1.0900, 1.0930, 1.0866, 1.0900, date='2026-11-25')   # Thanksgiving 11/26 -> Friday noon
+    tr = replay_session(CFG, r, bars('2026-11-25', path(1.0900, 1.0866, 1.0826, 1.0760), 1.0900))
+    assert rules_of(tr)[:2] == [(0, 'sell', 'target'), (2, 'sell', 'target')]
 
 
 def test_rule4_reversal():

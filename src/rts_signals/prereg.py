@@ -73,7 +73,8 @@ def build(cfg: dict) -> dict:
                          '(Berlin label clock), received (Gmail arrival or drop-folder ingest) before its session '
                          'ended; reports received later are ledgered `received late` and excluded',
         'base_trade': 'src/rts_signals/simulate.py: Rule 0 with proportionality or Rule 1 guerilla, stop / target / '
-                      'time stop 16:00 New York (Friday 12:00), a bar touching both is the stop, M1 bid bars; net = '
+                      'time stop 16:00 New York (Friday 12:00; a Monday-Thursday US market holiday in rules.json extends the '
+                      'session to the next trading day close), a bar touching both is the stop, M1 bid bars; net = '
                       'gross less the recorded bar spread once (buy at entry, sell at exit); R = |entry - stop|',
         'power': power(cfg),
         'drop_is_not_failure': 'A DROP means no detectable edge net of spread at this sample size, not proof of none.',

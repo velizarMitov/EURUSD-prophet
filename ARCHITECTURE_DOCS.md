@@ -2267,10 +2267,14 @@ Berlin in a normal week and 23:00 in the mismatch weeks.
 append-only caches.
 - **Base trade (the scored object).** Rule 0 at the session open, with proportionality, or a Rule 1
   guerilla limit filled when touched. It exits at the stop, the target, or the time stop at 16:00 New York
-  (Friday 12:00). A bar touching both levels counts as the stop. Net subtracts the recorded spread once:
+  (Friday 12:00). A Monday-Thursday US market holiday in `rules.json` extends the session to the next
+  trading day's close, as RTS does (11/25: "US market is closed tomorrow"). A bar touching both levels counts as the stop. Net subtracts the recorded spread once:
   a buy pays it at entry, a sell at exit.
 - **Full-rules replay** (Rules 2–5, NPR): descriptive only and never scored. It closes at the session end,
-  while RTS may carry positions overnight.
+  while RTS may carry positions overnight. It follows the text's finer points (amended 2026-11-29): Rule 3 only
+  once in a row; Rule 2 off a losing stop when Rule 3 is not available; a guerilla more than 40 points from the
+  close blocks Rule 2 off the close; an 80-point opposite gap is Rule 4 at the open; no Rule 2 only from the
+  Friday session's open.
 - **Reconciliation** of RTS's track record within ±3 points labels each trade `confirmed`,
   `different exit` or `not reproducible`. November 2026: 105 trades, 101 confirmed, 4 different exit. RTS
   states +151 points gross; less the broker's spread at each entry it is about −214. RTS enters Rule 0

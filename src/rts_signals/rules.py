@@ -52,19 +52,37 @@ def next_weekday(day) -> pd.Timestamp:
     return d
 
 
+def _prev_weekday(day) -> pd.Timestamp:
+    d = pd.Timestamp(pd.Timestamp(day).date()) - pd.Timedelta(days=1)
+    while d.dayofweek >= 5:
+        d -= pd.Timedelta(days=1)
+    return d
+
+
 def session(report_date, rules: dict | None = None, spot: bool = True) -> dict:
     """The session a report dated `report_date` (New York calendar day) is for.
 
     open  = 18:00 New York on the report date (over a weekend the first bar after it is Sunday's open);
     end   = 16:00 New York on the next weekday, or 12:00 when that weekday is a Friday in spot;
-    trade_date = that next weekday, which is how RTS dates the trade in its track record."""
+    trade_date = that next weekday, which is how RTS dates the trade in its track record.
+    A Monday-Thursday trade day that is a US market holiday (clock.us_market_holidays) issues no report, so the
+    session runs on to the close of the next trading day (RTS 11/25: "US market is closed tomorrow"; its
+    11/25 trades exit on 11/26 and 11/27). A Friday holiday is not extended over the weekend."""
     rules = rules or load_rules()
     ck = rules['clock']
+    hol = {pd.Timestamp(x) for x in ck.get('us_market_holidays', [])}
     trade = next_weekday(report_date)
-    friday = spot and trade.dayofweek == 4
+    last = trade
+    while last in hol and last.dayofweek < 4:
+        last = next_weekday(last)
+    friday = spot and last.dayofweek == 4
     return {'report_date': pd.Timestamp(pd.Timestamp(report_date).date()), 'trade_date': trade,
             'open': ny_to_label(report_date, ck['open_ny']),
-            'end': ny_to_label(trade, ck['friday_spot_close_ny'] if friday else ck['close_ny']),
+            'end': ny_to_label(last, ck['friday_spot_close_ny'] if friday else ck['close_ny']),
+            'holiday_extended': last != trade,
+            # Rule 2 is never used on a Friday in spot: from the open of the Friday session (18:00 New York on
+            # the trading day before it), which is the whole session unless a holiday extended it
+            'rule2_off_from': ny_to_label(_prev_weekday(last), ck['open_ny']) if friday else None,
             'close_4pm': ny_to_label(report_date, ck['close_ny']), 'friday_close': friday}
 
 
@@ -72,7 +90,8 @@ def session(report_date, rules: dict | None = None, spot: bool = True) -> dict:
 
 def readme(rules: dict | None = None) -> str:
     r = rules or load_rules()
-    r0, r2, r3, r4, r5, ck = r['rule0'], r['rule2'], r['rule3'], r['rule4'], r['rule5'], r['clock']
+    r0, r1, r2, r3, r4, r5, ck = r['rule0'], r['rule1'], r['rule2'], r['rule3'], r['rule4'], r['rule5'], r['clock']
+    pr = r1['precedence_over_rule2_points']
     p = r0['proportionality_points']
     sections = [
         ('Правило 0 — вход на отварянето / Rule 0 — enter at the open',
@@ -91,34 +110,42 @@ def readme(rules: dict | None = None) -> str:
          '1.0920 → вход/entry 1.0920, стоп/stop 1.0950.'),
         ('Правило 1 — партизански вход / Rule 1 — guerilla entry',
          'Входът е различен от затварянето. Поръчката се чака след отварянето; ако цената не стигне нивото до '
-         'края на сесията, сделка няма.',
+         f'края на сесията, сделка няма. Партизански вход на повече от {pr} точки от затварянето има предимство: '
+         'тогава Правило 2 от затварянето не се ползва.',
          'The entry differs from the close. It is filled only if the price touches it after the open; if it is '
-         'never touched before the session ends, there is no trade.',
+         f'never touched before the session ends, there is no trade. A guerilla more than {pr} points from the '
+         'close takes precedence: Rule 2 off the close is then not used.',
          'Пример / Example: EURO SELL, затваряне/close 10975, вход/entry 11009 → продажба само ако EURUSD стигне '
          '1.1009.'),
         ('Правило 2 — бягащ ход / Rule 2 — runaway move',
          f"Ако след печалба (или от затварянето, когато партизанският вход не е достигнат) цената продължи още "
          f"{r2['trigger_points']} точки в същата посока, влизаш отново в същата посока със стоп {r2['stop_points']} "
-         f"и цел {r2['target_points']} точки. Никога в петък при спот.",
+         f"и цел {r2['target_points']} точки. След стоп — само ако Правило 3 не е налично или стопът е на "
+         'печалба (тогава от нивото на стопа). Никога в петък при спот.',
          f"If after a profit (or from the close when the guerilla is not reached) the price runs another "
          f"{r2['trigger_points']} points the same way, re-enter the same way with stop {r2['stop_points']} and "
-         f"target {r2['target_points']} points. Never on a Friday in spot.",
+         f"target {r2['target_points']} points. After a stop only when Rule 3 is not available or the stop is a "
+         'gain (then off the stop level). Never on a Friday in spot.',
          'Пример / Example: продажба с цел 1.0866 е изпълнена; цената пада до 1.0826 → нова продажба 1.0826, '
          'стоп 1.0866, цел 1.0766.'),
         ('Правило 3 — възстановяване / Rule 3 — recovery',
          f"След стоп, ако цената се върне до входа, влизаш пак със същия стоп и цел. Ако някое разстояние е "
          f"отрицателно или до {r3['min_distance_points']} точки, ползваш стоп {r3['fallback_stop_points']} и цел "
-         f"{r3['fallback_target_points']}. Най-много {r3['max_losses_spot']} загуби на една сделка. Не важи при NPR.",
+         f"{r3['fallback_target_points']}. Най-много {r3['max_losses_spot']} загуби на една сделка и не два пъти "
+         'подред. Не важи при NPR.',
          f"After a stop, if the price returns to the entry, re-enter with the same stop and target. If a distance is "
          f"negative or {r3['min_distance_points']} points or less, use stop {r3['fallback_stop_points']} and target "
-         f"{r3['fallback_target_points']}. At most {r3['max_losses_spot']} losses on one trade. Not under NPR.",
+         f"{r3['fallback_target_points']}. At most {r3['max_losses_spot']} losses on one trade, and never twice "
+         'in a row. Not under NPR.',
          'Пример / Example: покупка 1.3090 спряна на 1.3048; цената се връща на 1.3090 → нова покупка 1.3090 '
          'със същите нива.'),
         ('Правило 4 — обръщане / Rule 4 — reversal',
          f"Ако цената тръгне {r4['trigger_points']} точки срещу посоката (след стоп/цел или от затварянето), "
-         f"обръщаш със стоп {r4['stop_points']} и цел {r4['target_points']} точки.",
+         f"обръщаш със стоп {r4['stop_points']} и цел {r4['target_points']} точки. Отваряне на "
+         f"{r4['gap_opposite_points']}+ точки срещу посоката е Правило 4 направо на отварянето.",
          f"If the price moves {r4['trigger_points']} points against the direction (after a stop or target, or off "
-         f"the close), reverse with stop {r4['stop_points']} and target {r4['target_points']} points.",
+         f"the close), reverse with stop {r4['stop_points']} and target {r4['target_points']} points. An open "
+         f"{r4['gap_opposite_points']}+ points against the direction is Rule 4 at the open.",
          'Пример / Example: посока BUY, затваряне 1.3100; цената пада до 1.3020 → продажба 1.3020, стоп 1.3064, '
          'цел 1.2972.'),
         ('Правило 5 — обратен гап / Rule 5 — opposite gap',
@@ -154,7 +181,11 @@ def readme(rules: dict | None = None) -> str:
          '- Цени / Prices: 13134 = 1.3134; YEN 15898 = 158.98. YEN, SWISS и CAD са USDJPY, USDCHF, USDCAD.', '',
          '## Часовник / Clock', '',
          f"Затваряне {ck['close_ny']}, отваряне {ck['open_ny']} Ню Йорк. В нормална седмица 18:00 Ню Йорк = 00:00 "
-         'Берлин (01:00 София); в седмиците с разминаване на лятното часово време = 23:00 Берлин.', '']
+         'Берлин (01:00 София); в седмиците с разминаване на лятното часово време = 23:00 Берлин.', '',
+         'Ден на сделката, който е американски празник (понеделник–четвъртък, списъкът е в rules.json), няма '
+         'отчет: сесията продължава до затварянето на следващия търговски ден. / A Monday-Thursday US market '
+         "holiday has no report: the session runs on to the next trading day's close. Празници / Holidays: "
+         + ', '.join(ck['us_market_holidays']) + '.', '']
     for title, bg, en, ex in sections:
         L += [f'## {title}', '', f'- {bg}', f'- {en}', f'- {ex}', '']
     L += ['## Какво проверява този проект / What this project checks', '',

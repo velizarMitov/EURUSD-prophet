@@ -4,7 +4,7 @@
 
 > Net of the recorded MT5 bar spread only; slippage, swap and commission are not modelled — not a trading result.
 
-_Generated 2026-11-28 12:20 UTC_
+_Generated 2026-11-29 07:20 UTC_
 
 ## 1. RTS's own spot track record on our prices / Отчетът на RTS върху нашите цени
 
@@ -34,16 +34,16 @@ Not confirmed:
 
 ## 2. Base trades of the received reports / Базови сделки от получените отчети
 
-Reports 2026-11-20, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-27. Status counts: entry not reached 4, filled 18, npr 8.
+Reports 2026-11-20, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-27. Status counts: entry not reached 3, filled 19, npr 8.
 
 | pair | filled | target | stop | time | gross pips | net pips | gross R | net R |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GBPUSD | 3 | 1 | 2 | 0 | -31.7 | -34.8 | -1.19 | -1.26 |
+| GBPUSD | 4 | 1 | 2 | 1 | +1.1 | -2.9 | -0.39 | -0.48 |
 | EURUSD | 3 | 1 | 0 | 2 | +46.1 | +44.3 | +1.15 | +1.10 |
-| AUDUSD | 3 | 0 | 1 | 2 | -15.1 | -17.2 | -0.49 | -0.55 |
-| USDJPY | 3 | 1 | 1 | 1 | +25.8 | +22.1 | +0.65 | +0.55 |
+| AUDUSD | 3 | 0 | 1 | 2 | -24.9 | -27.0 | -0.78 | -0.84 |
+| USDJPY | 3 | 2 | 1 | 0 | +40.1 | +36.4 | +1.01 | +0.90 |
 | USDCHF | 3 | 1 | 2 | 0 | -35.2 | -40.4 | -0.75 | -0.93 |
 | USDCAD | 3 | 2 | 1 | 0 | +33.8 | +10.7 | +0.57 | -0.10 |
-| **total** | 18 | 6 | 7 | 5 | +23.7 | -15.3 | -0.06 | -1.20 |
+| **total** | 19 | 7 | 7 | 5 | +61.0 | +21.1 | +0.81 | -0.35 |
 
 Too few trades to mean anything. descriptive — no verdict.

@@ -4,7 +4,7 @@
 
 Генерирано от `src/rts_signals/rules.json` (не редактирай на ръка). / Generated from `src/rts_signals/rules.json` (do not edit by hand).
 
-Версия на правилата / Rules version: 2017-01-30. Digest: `8e3226661f386a9f578b92ff19c428d4ad20432dbb4c9b4d7bff62cabf4c5daa`.
+Версия на правилата / Rules version: 2017-01-30. Digest: `21747ebd03ba6a71676988b279c75c2e5bf6507dfaf29ee15aaba4929cabac1a`.
 
 ## Как се четат отчетите / How the reports read
 
@@ -16,6 +16,8 @@
 ## Часовник / Clock
 
 Затваряне 16:00, отваряне 18:00 Ню Йорк. В нормална седмица 18:00 Ню Йорк = 00:00 Берлин (01:00 София); в седмиците с разминаване на лятното часово време = 23:00 Берлин.
+
+Ден на сделката, който е американски празник (понеделник–четвъртък, списъкът е в rules.json), няма отчет: сесията продължава до затварянето на следващия търговски ден. / A Monday-Thursday US market holiday has no report: the session runs on to the next trading day's close. Празници / Holidays: 2026-11-26, 2026-12-25, 2027-01-01, 2027-01-18, 2027-02-15, 2027-03-26, 2027-05-31, 2027-06-18, 2027-07-05.
 
 ## Правило 0 — вход на отварянето / Rule 0 — enter at the open
 
@@ -31,26 +33,26 @@
 
 ## Правило 1 — партизански вход / Rule 1 — guerilla entry
 
-- Входът е различен от затварянето. Поръчката се чака след отварянето; ако цената не стигне нивото до края на сесията, сделка няма.
-- The entry differs from the close. It is filled only if the price touches it after the open; if it is never touched before the session ends, there is no trade.
+- Входът е различен от затварянето. Поръчката се чака след отварянето; ако цената не стигне нивото до края на сесията, сделка няма. Партизански вход на повече от 40 точки от затварянето има предимство: тогава Правило 2 от затварянето не се ползва.
+- The entry differs from the close. It is filled only if the price touches it after the open; if it is never touched before the session ends, there is no trade. A guerilla more than 40 points from the close takes precedence: Rule 2 off the close is then not used.
 - Пример / Example: EURO SELL, затваряне/close 10975, вход/entry 11009 → продажба само ако EURUSD стигне 1.1009.
 
 ## Правило 2 — бягащ ход / Rule 2 — runaway move
 
-- Ако след печалба (или от затварянето, когато партизанският вход не е достигнат) цената продължи още 40 точки в същата посока, влизаш отново в същата посока със стоп 40 и цел 60 точки. Никога в петък при спот.
-- If after a profit (or from the close when the guerilla is not reached) the price runs another 40 points the same way, re-enter the same way with stop 40 and target 60 points. Never on a Friday in spot.
+- Ако след печалба (или от затварянето, когато партизанският вход не е достигнат) цената продължи още 40 точки в същата посока, влизаш отново в същата посока със стоп 40 и цел 60 точки. След стоп — само ако Правило 3 не е налично или стопът е на печалба (тогава от нивото на стопа). Никога в петък при спот.
+- If after a profit (or from the close when the guerilla is not reached) the price runs another 40 points the same way, re-enter the same way with stop 40 and target 60 points. After a stop only when Rule 3 is not available or the stop is a gain (then off the stop level). Never on a Friday in spot.
 - Пример / Example: продажба с цел 1.0866 е изпълнена; цената пада до 1.0826 → нова продажба 1.0826, стоп 1.0866, цел 1.0766.
 
 ## Правило 3 — възстановяване / Rule 3 — recovery
 
-- След стоп, ако цената се върне до входа, влизаш пак със същия стоп и цел. Ако някое разстояние е отрицателно или до 15 точки, ползваш стоп 38 и цел 44. Най-много 3 загуби на една сделка. Не важи при NPR.
-- After a stop, if the price returns to the entry, re-enter with the same stop and target. If a distance is negative or 15 points or less, use stop 38 and target 44. At most 3 losses on one trade. Not under NPR.
+- След стоп, ако цената се върне до входа, влизаш пак със същия стоп и цел. Ако някое разстояние е отрицателно или до 15 точки, ползваш стоп 38 и цел 44. Най-много 3 загуби на една сделка и не два пъти подред. Не важи при NPR.
+- After a stop, if the price returns to the entry, re-enter with the same stop and target. If a distance is negative or 15 points or less, use stop 38 and target 44. At most 3 losses on one trade, and never twice in a row. Not under NPR.
 - Пример / Example: покупка 1.3090 спряна на 1.3048; цената се връща на 1.3090 → нова покупка 1.3090 със същите нива.
 
 ## Правило 4 — обръщане / Rule 4 — reversal
 
-- Ако цената тръгне 80 точки срещу посоката (след стоп/цел или от затварянето), обръщаш със стоп 44 и цел 48 точки.
-- If the price moves 80 points against the direction (after a stop or target, or off the close), reverse with stop 44 and target 48 points.
+- Ако цената тръгне 80 точки срещу посоката (след стоп/цел или от затварянето), обръщаш със стоп 44 и цел 48 точки. Отваряне на 80+ точки срещу посоката е Правило 4 направо на отварянето.
+- If the price moves 80 points against the direction (after a stop or target, or off the close), reverse with stop 44 and target 48 points. An open 80+ points against the direction is Rule 4 at the open.
 - Пример / Example: посока BUY, затваряне 1.3100; цената пада до 1.3020 → продажба 1.3020, стоп 1.3064, цел 1.2972.
 
 ## Правило 5 — обратен гап / Rule 5 — opposite gap

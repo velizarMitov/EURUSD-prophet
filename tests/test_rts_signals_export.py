@@ -39,7 +39,7 @@ def test_today_rows_for_the_latest_report(cfg):
     r, text = rows(build(cfg, recs(cfg), pd.DataFrame(), pd.DataFrame(), 40, before_open))
     jpy = next(x for x in r if x['symbol'] == 'USDJPY' and x['kind'] == 'today')
     assert (jpy['direction'], jpy['entry'], jpy['stop'], jpy['target']) == ('BUY', '158.98', '158.58', '159.42')
-    assert jpy['start'] == '2026.11.26 00:00' and jpy['end'] == '2026.11.26 22:00'
+    assert jpy['start'] == '2026.11.26 00:00' and jpy['end'] == '2026.11.27 18:00'   # Thanksgiving extends it
     eur = next(x for x in r if x['symbol'] == 'EURUSD' and x['kind'] == 'today')
     assert eur['label_bg'] == 'RTS: SELL 1.1009 (партизански) · стоп 1.1044 · цел 1.0968 · непроверено'
     assert all(x['label_bg'].startswith('RTS:') and x['label_en'].startswith('RTS:') for x in r if x['kind'] != 'rule')
@@ -50,7 +50,7 @@ def test_today_rows_for_the_latest_report(cfg):
 
 
 def test_after_the_session_rows_are_past_trades(cfg):
-    after = pd.Timestamp('2026-11-27 12:00', tz='UTC')
+    after = pd.Timestamp('2026-11-28 12:00', tz='UTC')
     r, _ = rows(build(cfg, recs(cfg), pd.DataFrame(), pd.DataFrame(), 0, after))
     assert not any(x['kind'] == 'today' for x in r)
 
@@ -77,7 +77,7 @@ def test_rts_record_rows_and_all_days(cfg):
                          'entry': '1.2', 'rule': '0', 'exit': '1.21', 'rts_points': '100', 'label': 'not reproducible',
                          'entry_time': '', 'exit_time': ''}])
     r, text = rows(build(cfg, recs(cfg), pd.DataFrame(), pd.DataFrame(), 0,
-                         pd.Timestamp('2026-11-27 12:00', tz='UTC'), rts))
+                         pd.Timestamp('2026-11-28 12:00', tz='UTC'), rts))
     rec = [x for x in r if x['kind'] == 'rts']
     assert len(rec) == 1                                          # an untraded entry has no place on the chart
     g = rec[0]
@@ -96,7 +96,18 @@ def test_rule_rows_preview_before_the_open(cfg):
     assert got[('rule2', 'armed')] == ('SELL', '1.0935', '1.0975', '1.0875')
     assert got[('rule4', 'armed')] == ('BUY', '1.1055', '1.1011', '1.1103')
     assert got[('rule5', 'gap_against')][:2] == ('BUY', '1.1015')
-    assert all(x['start'] == '2026.11.26 00:00' and x['end'] == '2026.11.26 22:00' for x in eur)
+    assert all(x['start'] == '2026.11.26 00:00' and x['end'] == '2026.11.27 18:00' for x in eur)
     assert 'преди отварянето' in text
     assert all(x['label_bg'].endswith('непроверено') or x['status'] == 'gap_against' for x in eur)
     assert not any(x['kind'] == 'rule' for x in r if x['report_date'] == '2026.11.23')   # past days: none
+
+
+def test_rule4_gap_and_rule2_after_stop_labels():
+    from src.rts_signals.export import _rule_label
+    from src.rts_signals.rules import load_rules
+    rules = load_rules()
+    g = {'rule': 4, 'side': 'BUY', 'level': 1.1055, 'stop': None, 'target': None, 'cond': 'gap_against'}
+    bg, en = _rule_label(g, 4, rules)
+    assert bg.endswith('стоп 44 т. · цел 48 т. · непроверено') and 'at the open' in en
+    a = {'rule': 2, 'side': 'SELL', 'level': 1.0970, 'stop': 1.1010, 'target': 1.0910, 'cond': 'after_stop'}
+    assert 'стигне 1.0970' in _rule_label(a, 4, rules)[0]

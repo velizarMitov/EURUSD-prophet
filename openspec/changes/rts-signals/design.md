@@ -70,7 +70,9 @@ ledger), unrelated to any model family. A separate package keeps its writes and 
 - It enters per Rule 0, with proportionality, or per the guerilla rule, inside the session
   [18:00 New York on the report date, the next 16:00 New York close).
 - It exits at the stop, the target or the time stop. The time stop is 16:00 New York, or 12:00 on a Friday
-  for spot.
+  for spot. A Monday-Thursday US market holiday (listed in rules.json) extends the session to the next
+  trading day's close (amended 2026-11-29, before any forward trade: RTS's 11/25 trades exit on 11/26 and
+  11/27).
 - It is scanned on M1 bid bars with the recorded spread:
   - buy: entry ask = bid + spread; target when bid high ≥ target; stop when bid low ≤ stop;
   - sell: mirrored on the ask side;

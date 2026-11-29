@@ -14,8 +14,10 @@ and cond, one of
   armed         the rule fires when the price touches `level`
   open          a rule-based position RTS's rules hold now (entry `level`, with its stop and target)
   after_target  Rule 2 if the open position reaches its target and then runs on to `level`
-  after_stop    Rule 3 if the open position is stopped and the price comes back to `level`
-  gap_against   Rule 5: an open beyond `level`, against the direction, voids the advice
+  after_stop    Rule 3 if the open position is stopped and the price comes back to `level`, or Rule 2 if it
+                is stopped where Rule 3 is not available (or the stop is a gain) and the price runs on to `level`
+  gap_against   Rule 5: an open beyond `level`, against the direction, voids the advice; Rule 4: an open
+                beyond `level` reverses at the open (stop/target from the open)
   gap_with      Rule 2: an open beyond `level`, in the direction, enters at the open (stop/target from the open)
 """
 
@@ -49,20 +51,27 @@ def _r3_levels(side, e, sp, tg, pip, r3) -> tuple:
 def from_state(pos, st: dict, d: int, pip: float, rules: dict, friday: bool, npr_entry: bool) -> list:
     """The levels armed for a replay state (a position or none, anchors, the last loss)."""
     r2, r3, r4 = rules['rule2'], rules['rule3'], rules['rule4']
+    r3_after = (0, 1, 3) if r3.get('consecutive', True) else (0, 1)
     no2 = friday and not r2['friday_spot']
     out = []
+
+    def r2_at(base, cond):
+        lv = base + sd * r2['trigger_points'] * pip
+        out.append(_lv(2, sd, lv, lv - sd * r2['stop_points'] * pip, lv + sd * r2['target_points'] * pip, cond))
+
     if pos is not None:
         sd = pos['side']
         if pos['rule'] >= 2:
             out.append(_lv(pos['rule'], sd, pos['entry'], pos['stop'], pos['target'], 'open'))
         if not no2:
-            lv = pos['target'] + sd * r2['trigger_points'] * pip
-            out.append(_lv(2, sd, lv, lv - sd * r2['stop_points'] * pip, lv + sd * r2['target_points'] * pip,
-                           'after_target'))
-        if pos['rule'] in (0, 1, 3) and not npr_entry and st['losses'] + 1 < r3['max_losses_spot']:
+            r2_at(pos['target'], 'after_target')
+        stop_gain = sd * (pos['stop'] - pos['entry']) > 0
+        if not stop_gain and pos['rule'] in r3_after and not npr_entry and st['losses'] + 1 < r3['max_losses_spot']:
             e, sp, tg = pos['orig']
             sp, tg = _r3_levels(sd, e, sp, tg, pip, r3)
             out.append(_lv(3, sd, e, sp, tg, 'after_stop'))
+        elif not no2:                                       # no Rule 3 after this stop: Rule 2 off the stop exit
+            r2_at(pos['stop'], 'after_stop')
         return out
     if st.get('r5_level') is not None:
         lv = st['r5_level']
@@ -87,16 +96,19 @@ def preview(cfg: dict, rec: dict, rules: dict | None = None) -> list:
     if rec['direction'] == 'NPR':
         return []
     pip = cfg['pairs'][rec['pair']]['pip']
-    friday = session(rec['report_date'], rules)['friday_close']
+    s = session(rec['report_date'], rules)
+    friday = s['rule2_off_from'] is not None and s['open'] >= s['rule2_off_from']   # Rule 2 off at the open
     r2, r5 = rules['rule2'], rules['rule5']
     no2 = friday and not r2['friday_spot']
     d = 1 if rec['direction'] == 'BUY' else -1
     close = float(rec['close'])
     npr_entry = str(rec.get('npr')).lower() in ('true', '1')
     out = [] if npr_entry else [_lv(5, -d, close - d * r5['gap_points'] * pip, None, None, 'gap_against')]
-    if npr_entry or rec.get('entry_type') != 'rule0':
-        st = {'anchor2': close, 'anchor4': close, 'losses': 0}
+    if npr_entry or rec.get('entry_type') != 'rule0':          # Rule 4 is armed off the close at the same level
+        far = not npr_entry and abs(float(rec['entry']) - close) / pip > rules['rule1']['precedence_over_rule2_points']
+        st = {'anchor2': None if far else close, 'anchor4': close, 'losses': 0}
         return out + from_state(None, st, d, pip, rules, friday, npr_entry)
+    out.append(_lv(4, -d, close - d * rules['rule4']['gap_opposite_points'] * pip, None, None, 'gap_against'))
     if not no2:
         out.append(_lv(2, d, close + d * r2['gap_same_direction_points'] * pip, None, None, 'gap_with'))
     e0, s0, g0 = (float(rec[k]) for k in ('entry', 'stop', 'target'))

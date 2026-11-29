@@ -108,9 +108,18 @@ def _rule_label(lv: dict, nd: int, rules: dict) -> tuple:
     if c == 'after_target':
         return (f'{nb} · ако целта е взета и цената стигне {L}: {tail_bg}',
                 f'{ne} · if the target is hit and the price reaches {L}: {tail_en}')
+    if c == 'after_stop' and n == 2:
+        return (f'{nb} · ако стопът е ударен и цената стигне {L}: {tail_bg}',
+                f'{ne} · if the stop is hit and the price reaches {L}: {tail_en}')
     if c == 'after_stop':
         return (f'{nb} · ако стопът е ударен и цената се върне до {L}: {tail_bg}',
                 f'{ne} · if the stop is hit and the price returns to {L}: {tail_en}')
+    if c == 'gap_against' and n == 4:
+        r4 = rules['rule4']
+        return (f"{nb} · отваряне отвъд {L}: {sd} на отварянето · стоп {r4['stop_points']} т. · цел "
+                f"{r4['target_points']} т. · непроверено",
+                f"{ne} · an open beyond {L}: {sd} at the open · stop {r4['stop_points']} pts · target "
+                f"{r4['target_points']} pts · unverified")
     if c == 'gap_against':
         x = rules['rule5']['extra_points']
         return (f'{nb} · отваряне отвъд {L}: съветът отпада; още {x} т. → обръщане {sd}',

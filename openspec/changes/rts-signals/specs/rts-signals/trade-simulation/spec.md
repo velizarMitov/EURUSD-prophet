@@ -62,6 +62,29 @@ SHALL list every trade it opens, with the rule number. It is descriptive and SHA
 - **WHEN** a sell hits its target and the price falls 40 more points the same session, on a weekday other than Friday
 - **THEN** the replay opens a Rule 2 sell with stop 40 and target 60 points
 
+### Requirement: Replay follows the rule text's finer points
+The replay SHALL use Rule 3 only once in a row, as RTS's page-1 note says. After a losing stop with no Rule 3
+available, Rule 2 SHALL run off the stop exit. A guerilla entry more than 40 points from the close SHALL block
+Rule 2 off the close. An open 80 points or more from the close against the direction SHALL enter Rule 4 at the
+open, also under NPR in the entry.
+
+#### Scenario: Rule 3 only once in a row
+- **WHEN** a buy is stopped, re-entered by Rule 3, stopped again, and the price returns to the entry
+- **THEN** no second Rule 3 trade opens, and Rule 2 arms 40 points beyond the second stop
+
+#### Scenario: Opposite gap of 80 points
+- **WHEN** a buy's session opens 85 points below the close
+- **THEN** the replay sells at the open as Rule 4 with stop 44 and target 48 points
+
+### Requirement: Holiday sessions
+When a report's trade day is a Monday-Thursday US market holiday listed in the rule book, the base trade and
+the replay SHALL run on to the close of the next trading day. Rule 2 SHALL stay allowed until the Friday
+session opens.
+
+#### Scenario: Thanksgiving
+- **WHEN** the 2026-11-25 report's USDJPY guerilla buy at 158.98 fills on 2026-11-26
+- **THEN** the trade can still reach its target on 2026-11-27, before 12:00 New York, as in RTS's record
+
 ### Requirement: Reconciliation with RTS's track record
 Each trade in RTS's own spot track record SHALL be matched to our replay by pair, date, side and entry. Each
 match SHALL be labelled:

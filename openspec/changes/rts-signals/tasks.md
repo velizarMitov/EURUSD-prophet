@@ -111,6 +111,13 @@
   - no Rule 2 on a Friday, and only Rules 2 and 4 under NPR in the entry;
   - the live state after a filled guerilla, and after a Rule 4 reversal.
 
+- [x] 6.4 Align the replay with the rule text (owner request 2026-11-29, before any forward trade; the rules
+  digest changes, so the pre-registration is rewritten and must be recommitted). Rule 3 only once in a row;
+  Rule 2 off a losing stop when Rule 3 is unavailable; a guerilla more than 40 points from the close blocks
+  Rule 2 off the close; an 80-point opposite gap is Rule 4 at the open; a Monday-Thursday US holiday extends
+  the session (this one also changes the base trade). Verify with the new tests in
+  `tests/test_rts_signals_{replay,rules,contingency,export}.py`.
+
 ## 7. Task, docs and integration
 
 - [x] 7.1 Write `run.py` (fetch → parse → simulate settled sessions → ledger → export) and
