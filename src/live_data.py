@@ -372,9 +372,10 @@ def _fetch_from_mt5(symbol: str, bars: int):
         return None
 
     from .mt5_coverage import assert_coverage, sync_symbol
+    from .mt5_terminal import initialize_mt5
 
     try:
-        if not mt5.initialize():
+        if not initialize_mt5(mt5):
             return None
         sync_symbol(mt5, symbol)          # see _fetch_h1_from_mt5 for why
         rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_D1, 0, bars)
@@ -431,9 +432,10 @@ def _fetch_h1_from_mt5(symbol: str, bars: int):
         return None
 
     from .mt5_coverage import assert_coverage, sync_symbol
+    from .mt5_terminal import initialize_mt5
 
     try:
-        if not mt5.initialize():
+        if not initialize_mt5(mt5):
             return None
         # PREVENTION: an unselected symbol yields a partially synced history
         # block, and copy_rates_from_pos then reaches further back to satisfy
@@ -499,9 +501,10 @@ def _fetch_m15_from_mt5(symbol: str, bars: int):
         return None
 
     from .mt5_coverage import assert_coverage, sync_symbol
+    from .mt5_terminal import initialize_mt5
 
     try:
-        if not mt5.initialize():
+        if not initialize_mt5(mt5):
             return None
         sync_symbol(mt5, symbol)          # see _fetch_h1_from_mt5 for why
         rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M15, 0, bars)

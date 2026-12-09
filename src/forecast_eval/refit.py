@@ -33,6 +33,12 @@ from .forward_logger import FAIL_FIELDS, MANIFEST, OUT, append_rows, read
 REFIT_FAILURES = 'refit_failures'
 
 
+def _as_utc(ts) -> pd.Timestamp:
+    """Normalise both tz-naive (D1) and tz-aware (H1/M15) timestamps to UTC."""
+    t = pd.Timestamp(ts)
+    return t.tz_convert('UTC') if t.tzinfo is not None else t.tz_localize('UTC')
+
+
 def first_weekend(now_utc) -> bool:
     t = pd.Timestamp(now_utc)
     return t.dayofweek >= 5 and t.day <= 7
@@ -154,7 +160,7 @@ def run_refit(now_utc=None, manifest_path=MANIFEST, out=OUT, sources=None) -> di
     for row in cells:
         try:
             new = refit_cell(row, sources, now_utc)
-            if pd.Timestamp(new['train_end']) > cutoff:
+            if _as_utc(new['train_end']) > _as_utc(cutoff):
                 raise RuntimeError('refit saw a bar after its cutoff')
             ST._append_csv(manifest_path, new, ST.MANIFEST_FIELDS)
             done += 1

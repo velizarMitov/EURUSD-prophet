@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTS Signals — EUR/USD Prophet</title>
+<style>
+:root{
+  --bg:var(--ps-bg); --card:var(--ps-surface); --ink:var(--ps-ink); --mut:var(--ps-mut); --line:var(--ps-line);
+  --up:var(--ps-up); --up-bg:var(--ps-up-bg); --dn:var(--ps-dn); --dn-bg:var(--ps-dn-bg);
+  --note-bg:var(--ps-note-bg); --note-ink:var(--ps-note-ink); --note-line:var(--ps-note-line);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:10px 16px 48px}
+header{margin:12px 0 16px}
+header h1{font-size:25px;margin:0}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.notice{background:var(--note-bg);color:var(--note-ink);border:1px solid var(--note-line);
+  border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:14px}
+.alert{background:var(--dn-bg);color:var(--dn);border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--ps-r);padding:16px 18px;margin-bottom:16px;box-shadow:var(--ps-shadow)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.meta{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 data-i18n="title"></h1>
+    <p id="sub" class="meta"></p>
+  </header>
+  <div class="notice" data-i18n="notice"></div>
+  <div id="gmailAlert" class="alert" hidden></div>
+  <section class="card">
+    <h2 id="spotTitle"></h2>
+    <div id="spotTable"></div>
+  </section>
+  <section class="card">
+    <h2 id="mornTitle"></h2>
+    <div id="mornTable"></div>
+  </section>
+</div>
+<script>
+const I18N = {
+  title: {bg: 'RTS сигнали (наблюдение и тест напред)', en: 'RTS Signals (observational forward test)'},
+  notice: {bg: 'Нивата са предложения на Rockefeller Treasury Services, не сигнал на този проект. Не е финансов съвет.',
+           en: "Levels are Rockefeller Treasury Services' suggestions, not this project's signal. Not financial advice."},
+  spot_h: {bg: 'Последни spot нива', en: 'Latest spot levels'},
+  morn_h: {bg: 'RTS сутрешни позиции (информативно)', en: 'RTS morning positions (information only)'},
+  fwd: {bg: 'Тест напред', en: 'Forward test'},
+  no_verdict: {bg: 'няма присъда (още не е оценено)', en: 'no verdict (not scored yet)'},
+  none: {bg: 'Няма налични редове.', en: 'No rows available.'},
+  gmail_err: {bg: 'Gmail синхронизацията е спряна:', en: 'Gmail sync stopped:'},
+};
+let lang = 'bg';
+try { const s = localStorage.getItem('prophet.lang'); if (s === 'bg' || s === 'en') lang = s; } catch (e) {}
+const t = (k) => (I18N[k] && I18N[k][lang]) || k;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data = null;
+
+function render() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  if (!data) return;
+  document.getElementById('sub').textContent = `${t('fwd')}: ${data.forward_trades} / ${data.min_trades} · ${t('no_verdict')}`;
+  const ga = document.getElementById('gmailAlert');
+  if (data.gmail && data.gmail.state === 'error') {
+    ga.hidden = false;
+    ga.textContent = `${t('gmail_err')} ${data.gmail.detail}`;
+  } else {
+    ga.hidden = true;
+  }
+  document.getElementById('spotTitle').textContent = `${t('spot_h')} (${data.latest_spot_date || '—'})`;
+  const recs = data.recommendations || [];
+  document.getElementById('spotTable').innerHTML = recs.length
+    ? '<table><thead><tr><th>Pair</th><th>Dir</th><th>Type</th><th>Close</th><th>Entry</th><th>Stop</th><th>Target</th></tr></thead><tbody>' +
+      recs.map((r) => `<tr><td><b>${esc(r.symbol)}</b></td><td>${esc(r.direction)}</td><td>${esc(r.npr ? 'NPR' : r.entry_type)}</td><td>${esc(r.close)}</td><td>${esc(r.entry || '—')}</td><td>${esc(r.stop || '—')}</td><td>${esc(r.target || '—')}</td></tr>`).join('') +
+      '</tbody></table>'
+    : `<div class="meta">${esc(t('none'))}</div>`;
+
+  document.getElementById('mornTitle').textContent = `${t('morn_h')} (${data.latest_morning_date || '—'})`;
+  const mp = data.morning_positions || [];
+  document.getElementById('mornTable').innerHTML = mp.length
+    ? '<table><thead><tr><th>Pair</th><th>Position</th><th>Since</th><th>Rate</th><th>%</th></tr></thead><tbody>' +
+      mp.map((r) => `<tr><td><b>${esc(r.pair)}</b></td><td>${esc(r.position)}</td><td>${esc(r.signal_date)}</td><td>${esc(r.signal_rate)}</td><td>${esc(r.gain_pct)}</td></tr>`).join('') +
+      '</tbody></table>'
+    : `<div class="meta">${esc(t('none'))}</div>`;
+}
+document.addEventListener('ps:lang', (e) => { lang = e.detail; render(); });
+fetch('/api/rts', {cache: 'no-store'}).then((r) => r.json()).then((d) => { data = d; render(); });
+</script>
+</body>
+</html>

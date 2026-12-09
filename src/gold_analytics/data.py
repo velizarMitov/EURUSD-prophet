@@ -165,7 +165,8 @@ class Source:
                 mt5 = self._module()
             except ImportError as e:
                 raise MT5Unavailable(f'MetaTrader5 package unavailable: {e}') from e
-            if not mt5.initialize():
+            from src.mt5_terminal import initialize_mt5
+            if not initialize_mt5(mt5):
                 raise MT5Unavailable('MT5 terminal not reachable')
             try:
                 from src.gold.data import resolve_gold_symbol

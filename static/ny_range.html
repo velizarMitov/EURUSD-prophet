@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NY Session Range — EUR/USD Prophet</title>
+<style>
+:root{
+  --bg:var(--ps-bg); --card:var(--ps-surface); --ink:var(--ps-ink); --mut:var(--ps-mut); --line:var(--ps-line);
+  --up:var(--ps-up); --dn:var(--ps-dn); --accent:var(--ps-accent);
+  --note-bg:var(--ps-note-bg); --note-ink:var(--ps-note-ink); --note-line:var(--ps-note-line);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:10px 16px 48px}
+header{margin:12px 0 16px}
+header h1{font-size:25px;margin:0;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.notice{background:var(--note-bg);color:var(--note-ink);border:1px solid var(--note-line);
+  border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--ps-r);padding:16px 18px;box-shadow:var(--ps-shadow)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 8px}
+.big{font-size:26px;font-weight:700;margin:4px 0}
+.meta{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--note-bg);color:var(--note-ink);margin:4px 6px 4px 0}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 data-i18n="title"></h1>
+    <p data-i18n="subtitle"></p>
+  </header>
+  <div class="notice" data-i18n="notice"></div>
+  <section class="grid" id="cards"></section>
+  <section class="card" style="margin-top:16px">
+    <h2 data-i18n="gold_recent"></h2>
+    <div id="goldTable" class="meta"></div>
+  </section>
+</div>
+<script>
+const I18N = {
+  title: {bg: 'Очакван диапазон на NY сесията', en: 'NY Session Expected Range'},
+  subtitle: {bg: 'Прогнози само за размера на движението (16:00–23:00 София) от доказаните range модели.',
+             en: 'Move-size forecasts only (16:00–23:00 Sofia) from the cleared range models.'},
+  notice: {bg: 'Само размер на движението (без посока и без разходи). Не е търговски сигнал. Предварителните грешки остават скрити до финалната оценка.',
+           en: 'Move size only (no direction, gross of cost). Not a trading signal. Pre-scoring errors stay hidden until the single scoring.'},
+  gold_title: {bg: 'Злато — HAR-X (gold_nyfwd)', en: 'Gold — HAR-X (gold_nyfwd)'},
+  fx_nl_title: {bg: 'FX — MLP / LightGBM (fx_nyvol_fwd)', en: 'FX — MLP / LightGBM (fx_nyvol_fwd)'},
+  fx_harx_title: {bg: 'FX — HAR-X (на живо)', en: 'FX — HAR-X (live)'},
+  gold_recent: {bg: 'Последни дни за Злато NY диапазон', en: 'Recent Gold NY range days'},
+  no_data: {bg: 'Още няма записани прогнози.', en: 'No forecasts logged yet.'},
+  progress: {bg: 'Тест напред', en: 'Forward test'},
+  pips: {bg: 'пипса', en: 'pips'},
+  date: {bg: 'Дата', en: 'Date'},
+  contract: {bg: 'Договор', en: 'Contract'},
+  expected: {bg: 'Очаквано', en: 'Expected'},
+  realised: {bg: 'Реализирано', en: 'Realised'},
+  status_not_fitted: {bg: 'Моделите чакат първоначално замразяване (--fit-frozen)', en: 'Models await initial freeze (--fit-frozen)'},
+  status_dry_run: {bg: 'Предварителен режим (преди commit на PRE_REGISTRATION)', en: 'Dry-run mode (before PRE_REGISTRATION commit)'},
+  status_ready: {bg: 'Активен тест напред', en: 'Active forward test'},
+};
+let lang = 'bg';
+try { const s = localStorage.getItem('prophet.lang'); if (s === 'bg' || s === 'en') lang = s; } catch (e) {}
+const t = (k) => (I18N[k] && I18N[k][lang]) || k;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data = null;
+
+function render() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  if (!data) return;
+  const g = data.gold_nyfwd || {};
+  const fn = data.fx_nonlinear || {};
+  const fh = data.fx_harx || {};
+
+  const gLatest = g.latest
+    ? `<div class="big">± $${Number(g.latest.expected_usd).toFixed(2)}</div>
+       <div class="meta">${esc(g.latest.date)} · ${esc(g.latest.contract)} · close14 ${esc(g.latest.close14)}</div>`
+    : `<div class="meta">${esc(t('no_data'))}</div>`;
+
+  const nlRows = Object.entries(fn.pairs || {}).map(([pair, info]) => {
+    const l = info.latest
+      ? `<b>${Number(info.latest.expected_pips).toFixed(0)} ${esc(t('pips'))}</b> (${esc(info.latest.date)})`
+      : esc(t('no_data'));
+    return `<div style="margin-top:8px"><b>${esc(pair)}</b> · ${esc(info.model)}<br>
+      <span class="meta">${esc(info.historical_edge)}</span><br>${l}
+      <div class="meta">${esc(t('progress'))}: ${info.settled_forward} / ${info.min_days}</div></div>`;
+  }).join('');
+  const nlBadge = !fn.fitted ? t('status_not_fitted') : (fn.preregistered ? t('status_ready') : t('status_dry_run'));
+
+  const harxRows = Object.entries(fh.pairs || {}).map(([pair, info]) => {
+    const l = info.latest
+      ? `<b>${Number(info.latest.expected_pips).toFixed(0)} ${esc(t('pips'))}</b> (${esc(info.latest.date)})${info.latest.hot ? ' · HOT' : ''}`
+      : esc(t('no_data'));
+    return `<div style="margin-top:8px"><b>${esc(pair)}</b>: ${l}<div class="meta">Settled: ${info.settled_ok}</div></div>`;
+  }).join('') || `<div class="meta">${esc(t('no_data'))}</div>`;
+
+  document.getElementById('cards').innerHTML = `
+    <article class="card">
+      <h2>${esc(t('gold_title'))}</h2>
+      <span class="badge">${esc(g.historical_edge || '')}</span>
+      ${gLatest}
+      <div class="meta" style="margin-top:8px">${esc(t('progress'))}: ${g.settled_ok ?? 0} / ${g.min_days ?? 60} · ${esc(g.deadline || '')}</div>
+    </article>
+    <article class="card">
+      <h2>${esc(t('fx_nl_title'))}</h2>
+      <span class="badge">${esc(nlBadge)}</span>
+      ${nlRows}
+    </article>
+    <article class="card">
+      <h2>${esc(t('fx_harx_title'))}</h2>
+      ${harxRows}
+    </article>`;
+
+  const recs = g.recent || [];
+  document.getElementById('goldTable').innerHTML = recs.length
+    ? `<table><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('contract'))}</th><th>${esc(t('expected'))}</th><th>${esc(t('realised'))}</th></tr></thead><tbody>` +
+      recs.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(r.contract)}</td><td>$${r.expected_usd ?? '—'}</td><td>${r.realised_usd != null ? '$' + r.realised_usd : '—'}</td></tr>`).join('') +
+      '</tbody></table>'
+    : esc(t('no_data'));
+}
+
+document.addEventListener('ps:lang', (e) => { lang = e.detail; render(); });
+fetch('/api/ny-range', {cache: 'no-store'}).then((r) => r.json()).then((d) => { data = d; render(); });
+</script>
+</body>
+</html>

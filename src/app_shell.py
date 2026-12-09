@@ -28,6 +28,7 @@ MARKER = 'data-ps-shell'
 # Page routes the layer decorates. An explicit list, never a prefix match, so a
 # JSON or CSV route can never be rewritten by accident.
 PAGE_PATHS = ('/', '/gold', '/advanced', '/history', '/paper-trading', '/forecasts',
+              '/ny-range', '/rts', '/health',
               '/h1-direction', '/kronos-volatility', '/kronos-direction', '/second-opinion', '/gold-analytics')
 
 BRAND = {'bg': 'EUR/USD Prophet', 'en': 'EUR/USD Prophet'}
@@ -37,6 +38,7 @@ NAV = (
     ('/gold', {'bg': 'Злато', 'en': 'Gold'}),
     ('/gold-analytics', {'bg': 'Анализ на златото', 'en': 'Gold analytics'}),
     ('/forecasts', {'bg': 'Прогнози', 'en': 'Forecasts'}),
+    ('/ny-range', {'bg': 'NY диапазон', 'en': 'NY range'}),
     ('/history', {'bg': 'История', 'en': 'History'}),
     ('/paper-trading', {'bg': 'Симулация', 'en': 'Paper trading'}),
     ('/advanced', {'bg': 'Конзола', 'en': 'Research console'}),
@@ -44,6 +46,8 @@ NAV = (
 
 # Less-used views. /kronos-direction is retired: reachable by URL, never listed.
 MORE = (
+    ('/rts', {'bg': 'RTS сигнали', 'en': 'RTS signals'}),
+    ('/health', {'bg': 'Състояние', 'en': 'System health'}),
     ('/h1-direction', {'bg': 'H1 посока', 'en': 'H1 direction'}),
     ('/kronos-volatility', {'bg': 'Kronos волатилност', 'en': 'Kronos volatility'}),
     ('/second-opinion', {'bg': 'Второ мнение', 'en': 'Second opinion'}),

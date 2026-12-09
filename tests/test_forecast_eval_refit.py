@@ -102,3 +102,33 @@ def test_history_is_extended_with_newer_mt5_bars():
     assert src['daily']['price'].index[-1] == d1_new.index[0].tz_localize(None)
     cut = RF.history_sources(last, {'h1': newer}, macro=False)
     assert cut['h1'].index[-1] <= last, 'nothing after the cutoff'
+
+
+def test_d1_tz_naive_train_end_compares_cleanly_against_utc_cutoff(tmp_path, monkeypatch):
+    """Regression test: D1 models emit tz-naive train_end while cutoff is UTC tz-aware."""
+    sat = pd.Timestamp('2026-12-05 06:00', tz=UTC)
+    man = str(tmp_path / 'manifest.csv')
+    row = {k: '' for k in ST.MANIFEST_FIELDS}
+    row.update(
+        version_id='s1-daily_lstm_price-h1-v1',
+        study_id='s1',
+        model='daily_lstm_price',
+        cadence='D1',
+        horizon=1,
+        variant='frozen',
+        train_end='2026-10-30 00:00:00',  # tz-naive D1 timestamp
+        path='dummy',
+    )
+    ST._append_csv(man, row, ST.MANIFEST_FIELDS)
+
+    def _fake_refit_cell(r, sources, now_utc, seed=42):
+        out = dict(r)
+        out['version_id'] = 's1-refit202612-daily_lstm_price-h1'
+        out['train_end'] = '2026-12-04 00:00:00'  # tz-naive!
+        return out
+
+    monkeypatch.setattr(RF, 'refit_cell', _fake_refit_cell)
+    res = RF.run_refit(sat, man, str(tmp_path / 'fwd'), sources={'daily': {}, 'h1': pd.DataFrame()})
+    assert res['refitted'] == 1 and res['failed'] == 0
+    assert len(pd.read_csv(man)) == 2
+

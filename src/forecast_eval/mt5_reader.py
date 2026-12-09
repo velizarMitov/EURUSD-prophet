@@ -49,7 +49,8 @@ class MT5Reader:
         self.close()
 
     def connect(self) -> None:
-        if not self.mt5.initialize():
+        from src.mt5_terminal import initialize_mt5
+        if not initialize_mt5(self.mt5):
             err = getattr(self.mt5, 'last_error', lambda: 'unknown')()
             raise MT5Unavailable(f'MT5 terminal not reachable: {err}')
         self._connected = True

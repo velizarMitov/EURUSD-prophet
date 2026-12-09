@@ -64,8 +64,9 @@ class Mt5Live:
         return self._mt5
 
     def _open(self):
+        from src.mt5_terminal import initialize_mt5
         mt5 = self._module()
-        if not mt5.initialize():
+        if not initialize_mt5(mt5):
             raise ConnectionError('MT5 terminal is not reachable')
         return mt5
 

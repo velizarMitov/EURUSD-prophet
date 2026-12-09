@@ -1,0 +1,40 @@
+{
+  "family": "fx_nyvol_fwd",
+  "pairs": ["EURUSD", "GBPUSD"],
+  "factor_pairs": ["EURUSD", "GBPUSD", "AUDUSD"],
+  "pair_models": {
+    "EURUSD": "mlp",
+    "GBPUSD": "lightgbm"
+  },
+  "paths": {
+    "results": "results/fx_nyvol_fwd",
+    "artifacts": "research_models/fx_nyvol_fwd",
+    "fx_session_data": "results/fx_session/data"
+  },
+  "mt5": {
+    "terminal_path": "C:\\Users\\test\\Desktop\\mt5app\\terminal64.exe",
+    "h1_bars": 2500,
+    "label_tz": "Europe/Berlin"
+  },
+  "forward": {
+    "forecast_after": "15:00",
+    "settle_after": "22:00",
+    "pre_session_last_hour": 14,
+    "settle_last_hour": 21,
+    "min_days": 60,
+    "deadline": "2027-06-30"
+  },
+  "scoring": {
+    "alpha": 0.025,
+    "family_size": 2,
+    "block_days": 5,
+    "resamples": 10000,
+    "seed": 20261209
+  },
+  "export": {
+    "subdir": "EURUSDProphet",
+    "file": "fx_ny_range.tsv",
+    "display_days": 60
+  },
+  "mlp_allow_cpu": true
+}

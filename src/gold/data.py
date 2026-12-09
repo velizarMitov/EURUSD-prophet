@@ -123,8 +123,9 @@ def fetch_live(timeframe: str, count: int, mt5=None, aliases=None):
             import MetaTrader5 as mt5
         except ImportError:
             return None
+    from src.mt5_terminal import initialize_mt5
     aliases = aliases or load_config()['symbol_aliases']
-    if not mt5.initialize():
+    if not initialize_mt5(mt5):
         return None
     try:
         symbol = resolve_gold_symbol([s.name for s in (mt5.symbols_get() or [])], aliases)

@@ -832,6 +832,58 @@ def home_summary_endpoint(part: str | None = None):
     return build_home(part=part)
 
 
+@app.get("/api/calendar-volatility")
+def calendar_volatility_endpoint():
+    """Read-only forecast from the proven 10-parameter Calendar Volatility + Student-t model."""
+    from src.calendar_serving import predict_latest
+    return predict_latest()
+
+
+@app.get("/api/ny-range")
+def ny_range_endpoint():
+    """Read-only NY session range summary (Gold HAR-X, FX HAR-X, FX MLP/LightGBM)."""
+    from src.ny_range_view import build_ny_range
+    return build_ny_range(BASE_DIR)
+
+
+@app.get("/ny-range")
+def ny_range_page():
+    path = os.path.join(static_dir, "ny_range.html")
+    if not os.path.exists(path):
+        raise HTTPException(status_code=404, detail="static/ny_range.html is missing")
+    return FileResponse(path, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/rts")
+def rts_endpoint():
+    """Read-only RTS signals summary, forward counter, and Gmail sync status."""
+    from src.rts_signals.view import build_rts_view
+    return build_rts_view(BASE_DIR)
+
+
+@app.get("/rts")
+def rts_page():
+    path = os.path.join(static_dir, "rts.html")
+    if not os.path.exists(path):
+        raise HTTPException(status_code=404, detail="static/rts.html is missing")
+    return FileResponse(path, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/health")
+def system_health_endpoint():
+    """Read-only unified system health across loggers, refits, Gmail sync, and provenance."""
+    from src.system_health import build_health
+    return build_health(BASE_DIR)
+
+
+@app.get("/health")
+def system_health_page():
+    path = os.path.join(static_dir, "health.html")
+    if not os.path.exists(path):
+        raise HTTPException(status_code=404, detail="static/health.html is missing")
+    return FileResponse(path, headers={"Cache-Control": "no-store"})
+
+
 if __name__ == "__main__":
     # Makes this file directly runnable: `python api.py` (or a double-click via
     # start.bat) launches the server, instead of silently importing the module

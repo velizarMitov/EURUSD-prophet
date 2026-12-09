@@ -76,7 +76,8 @@ def fetch_mt5_d1(aliases, count: int, mt5=None):
             import MetaTrader5 as mt5
         except ImportError:
             return None
-    if not mt5.initialize():
+    from src.mt5_terminal import initialize_mt5
+    if not initialize_mt5(mt5):
         return None
     try:
         symbol = _resolve([s.name for s in (mt5.symbols_get() or [])], aliases)

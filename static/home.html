@@ -85,6 +85,7 @@ footer .meta{flex-basis:100%}
   </header>
 
   <div class="notice" role="note" data-i18n="notice"></div>
+  <div class="notice" id="healthAlert" role="status" hidden></div>
 
   <section class="tiles">
     <article class="tile" id="tTomorrow">
@@ -128,6 +129,9 @@ footer .meta{flex-basis:100%}
   <footer>
     <a href="/gold" data-i18n="link_gold"></a>
     <a href="/forecasts" data-i18n="link_forecasts"></a>
+    <a href="/ny-range" data-i18n="link_ny_range"></a>
+    <a href="/rts" data-i18n="link_rts"></a>
+    <a href="/health" data-i18n="link_health"></a>
     <a href="/history" data-i18n="link_history"></a>
     <a href="/paper-trading" data-i18n="link_ledgers"></a>
     <a href="/h1-direction" data-i18n="link_h1"></a>
@@ -201,6 +205,14 @@ const I18N = {
   updated:         {bg: 'Обновено', en: 'Updated'},
   your_time:       {bg: 'твое време (София)', en: 'your time (Sofia)'},
   link_forecasts:  {bg: 'Прогнози за сесията', en: 'Session forecasts'},
+  link_ny_range:   {bg: 'NY диапазон (Злато и FX)', en: 'NY range (Gold & FX)'},
+  link_rts:        {bg: 'RTS нива', en: 'RTS levels'},
+  link_health:     {bg: 'Състояние на системата', en: 'System health'},
+  cal_band:        {bg: '80% диапазон', en: '80% band'},
+  cal_model_note:  {bg: 'Календарен модел (доказан)', en: 'Calendar model (verified)'},
+  lstm_ref:        {bg: 'LSTM', en: 'LSTM'},
+  health_warn:     {bg: 'Системни предупреждения', en: 'System alerts'},
+  health_open:     {bg: 'Виж детайли →', en: 'View details →'},
   link_history:    {bg: 'История: прогноза срещу реалност', en: 'History: forecast vs actual'},
   link_ledgers:    {bg: 'Симулирани дневници', en: 'Simulated ledgers'},
   link_h1:         {bg: 'Часова посока (наблюдение)', en: 'Hourly direction (observational)'},
@@ -298,13 +310,32 @@ function renderSession(b) {
   $('sessionMeta').textContent = t('session_hours');
 }
 
-function renderMovement(b) {
-  if (!b || !b.available) { unavailable('moveBig', ['movePlain', 'moveMeta']); return; }
+function renderMovement(b, cal) {
+  const hasCal = cal && cal.available && cal.calendar_vol_pct != null;
+  const hasLstm = b && b.available && b.vol_pct != null;
+  if (!hasCal && !hasLstm) { unavailable('moveBig', ['movePlain', 'moveMeta']); return; }
   const big = $('moveBig');
   big.classList.remove('skel');
-  big.innerHTML = `<span class="ic">↕</span>± ${Number(b.vol_pct).toFixed(2)} %`;
-  $('movePlain').textContent = t('move_plain');
-  $('moveMeta').textContent = `${t('for_day')} ${dayLabel(b.forecasting_date)}`;
+  const mainVal = hasCal ? Number(cal.calendar_vol_pct) : Number(b.vol_pct);
+  big.innerHTML = `<span class="ic">↕</span>± ${mainVal.toFixed(2)} %`;
+  if (hasCal) {
+    $('movePlain').textContent = `${t('move_plain')} ${t('cal_band')}: ± ${Number(cal.band_80_pct).toFixed(2)} %.`;
+    const lstmPart = hasLstm ? ` · ${t('lstm_ref')}: ± ${Number(b.vol_pct).toFixed(2)} %` : '';
+    $('moveMeta').textContent = `${t('cal_model_note')} · ${t('for_day')} ${dayLabel(cal.forecasting_date)}${lstmPart}`;
+  } else {
+    $('movePlain').textContent = t('move_plain');
+    $('moveMeta').textContent = `${t('for_day')} ${dayLabel(b.forecasting_date)}`;
+  }
+}
+
+function renderHealth(h) {
+  const el = $('healthAlert');
+  if (!el) return;
+  if (!h || !h.available || (!h.n_errors && !h.n_warnings)) { el.hidden = true; return; }
+  el.hidden = false;
+  const counts = `${h.n_errors || 0} err · ${h.n_warnings || 0} warn`;
+  const detail = h.top_alert ? ` — ${esc(h.top_alert)}` : '';
+  el.innerHTML = `${esc(t('health_warn'))} (${esc(counts)})${detail} <a href="/health">${esc(t('health_open'))}</a>`;
 }
 
 function renderReliability(b) {
@@ -333,7 +364,8 @@ function render() {
   if (home) {
     renderTomorrow(home.tomorrow);
     renderSession(home.session);
-    renderMovement(home.movement);
+    renderMovement(home.movement, home.calendar_movement);
+    renderHealth(home.health);
     $('generated').textContent = `${t('updated')} ${home.generated_at.slice(11, 16)} · ${t('your_time')}`;
   }
   renderReliability(reliability);

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Health — EUR/USD Prophet</title>
+<style>
+:root{
+  --bg:var(--ps-bg); --card:var(--ps-surface); --ink:var(--ps-ink); --mut:var(--ps-mut); --line:var(--ps-line);
+  --up:var(--ps-up); --up-bg:var(--ps-up-bg); --dn:var(--ps-dn); --dn-bg:var(--ps-dn-bg);
+  --note-bg:var(--ps-note-bg); --note-ink:var(--ps-note-ink); --note-line:var(--ps-note-line);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:10px 16px 48px}
+header{margin:12px 0 16px}
+header h1{font-size:25px;margin:0}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.banner{border-radius:10px;padding:12px 16px;font-weight:700;margin-bottom:16px;border:1px solid var(--line)}
+.banner.green{background:var(--up-bg);color:var(--up)}
+.banner.yellow{background:var(--note-bg);color:var(--note-ink);border-color:var(--note-line)}
+.banner.red{background:var(--dn-bg);color:var(--dn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--ps-r);padding:16px 18px;box-shadow:var(--ps-shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--up-bg);color:var(--up)}
+.pill.warn{background:var(--note-bg);color:var(--note-ink)}
+.pill.error{background:var(--dn-bg);color:var(--dn)}
+.meta{color:var(--mut);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 data-i18n="title"></h1>
+    <p data-i18n="subtitle"></p>
+  </header>
+  <div id="banner" class="banner"></div>
+  <section class="card">
+    <table>
+      <thead><tr><th data-i18n="col_check"></th><th data-i18n="col_status"></th><th data-i18n="col_detail"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="meta" id="meta"></div>
+  </section>
+</div>
+<script>
+const I18N = {
+  title: {bg: 'Състояние на системата', en: 'System Health'},
+  subtitle: {bg: 'Единен преглед на логерите, месечния refit, Gmail синхронизацията и интегритета на моделите.',
+             en: 'Unified status of forward loggers, monthly refits, Gmail sync, and model provenance.'},
+  col_check: {bg: 'Компонент', en: 'Component'},
+  col_status: {bg: 'Статус', en: 'Status'},
+  col_detail: {bg: 'Подробности', en: 'Details'},
+  green: {bg: 'Всички проверени компоненти са наред.', en: 'All checked components are healthy.'},
+  yellow: {bg: 'Има предупреждения — провери редовете по-долу.', en: 'Warnings present — review the rows below.'},
+  red: {bg: 'Има активни грешки — изисква внимание.', en: 'Active errors detected — action needed.'},
+  daily_log: {bg: 'Дневен лог (prediction_log.csv)', en: 'Daily log (prediction_log.csv)'},
+  monthly_refit: {bg: 'Месечен refit (forward_eval)', en: 'Monthly refit (forward_eval)'},
+  rts_gmail: {bg: 'RTS Inbox / Gmail токен', en: 'RTS Inbox / Gmail token'},
+  gold_logger: {bg: 'Gold forward логер', en: 'Gold forward logger'},
+  external_tsfm: {bg: 'External TSFM логер', en: 'External TSFM logger'},
+  ny_range_forward: {bg: 'NY Range forward (Gold + FX)', en: 'NY Range forward (Gold + FX)'},
+  provenance: {bg: 'Произход на моделите (SHA-256)', en: 'Model provenance (SHA-256)'},
+  updated: {bg: 'Обновено', en: 'Updated'},
+};
+let lang = 'bg';
+try { const s = localStorage.getItem('prophet.lang'); if (s === 'bg' || s === 'en') lang = s; } catch (e) {}
+const t = (k) => (I18N[k] && I18N[k][lang]) || k;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data = null;
+
+function render() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  if (!data) return;
+  const b = document.getElementById('banner');
+  b.className = 'banner ' + (data.level || 'yellow');
+  b.textContent = `${t(data.level)} (${data.n_errors} err · ${data.n_warnings} warn · ${data.n_ok} ok)`;
+  document.getElementById('rows').innerHTML = (data.checks || []).map((c) => `
+    <tr>
+      <td><b>${esc(t(c.id))}</b></td>
+      <td><span class="pill ${esc(c.level)}">${esc(c.level.toUpperCase())}</span></td>
+      <td>${esc(c.detail)}</td>
+    </tr>`).join('');
+  document.getElementById('meta').textContent = `${t('updated')}: ${data.generated_at}`;
+}
+document.addEventListener('ps:lang', (e) => { lang = e.detail; render(); });
+fetch('/api/health', {cache: 'no-store'}).then((r) => r.json()).then((d) => { data = d; render(); });
+</script>
+</body>
+</html>

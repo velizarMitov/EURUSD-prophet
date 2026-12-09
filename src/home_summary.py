@@ -256,6 +256,18 @@ def _guarded(fn, *args, **kwargs) -> dict:
         return {'available': False, 'reason': f'{type(e).__name__}: {e}'[:200]}
 
 
+def calendar_movement_block(log_path: str = LOG_PATH) -> dict:
+    """Proven 10-parameter Calendar Volatility + Student-t range forecast (read-only)."""
+    from src.calendar_serving import predict_latest
+    return predict_latest(log_csv=log_path)
+
+
+def health_summary_block(now=None) -> dict:
+    """Compact system health status for the home alert strip (read-only)."""
+    from src.system_health import compact_health
+    return compact_health(BASE_DIR, now=now)
+
+
 def build_home(part: str | None = None, now=None, log_path: str = LOG_PATH) -> dict:
     """The JSON behind `/api/home`. The reliability block needs realised prices
     (MT5 or Yahoo) and can be slow, so it is served only on its own call
@@ -268,5 +280,7 @@ def build_home(part: str | None = None, now=None, log_path: str = LOG_PATH) -> d
         'generated_at': generated,
         'tomorrow': _guarded(tomorrow_block, log_path, now),
         'movement': _guarded(movement_block, log_path),
+        'calendar_movement': _guarded(calendar_movement_block, log_path),
         'session': _guarded(session_block, now),
+        'health': _guarded(health_summary_block, now),
     }
