@@ -1,0 +1,23 @@
+{
+  "config_digest": "7a0db48b3570a65155598c75f85044889715d25ac606651235e48592c168b79e",
+  "created_utc": "2026-12-17T18:54:16+00:00",
+  "family_a": {
+    "alpha": 0.0125,
+    "family_size": 4,
+    "name": "selective_h1_and_bars"
+  },
+  "family_b": {
+    "alpha": 0.016666666666666666,
+    "family_size": 3,
+    "name": "macro_causal_and_tone"
+  },
+  "input_digests": {
+    "eurusd_h1": "e217d8f085106d0011a535b126fe2a25bfe168923dda696959092e30245b495f",
+    "eurusd_m15": "6d235bdb92b4d2b3881eb61c65bc576e299cf21c5af1ae2c9ddf22568c6c683d",
+    "fomc_dates": "7912c9edd8f7f16263f9156ad474ad57671cf0e6759cd704fe58c32c2ec16c4d",
+    "fomc_tone_cache": "76df87bc95396da4b32c4e67d5da785280fdb828c0b507aa75018208fbfb2aa5",
+    "macro_panel": "c7fccc7cc0356c916ed817477db65db8ea0bb32123c43c7c8f97cc0ab14c6d56",
+    "spread_h1": "2efa18be161c82539dad10aa0db4dcdef482830d9bf1941a3f389f3ec8536fc6"
+  },
+  "project": "fx_directional_alpha_lab"
+}
