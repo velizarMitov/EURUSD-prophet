@@ -39,5 +39,5 @@ def test_build_health_detects_refit_and_rts_gmail_errors(tmp_path):
 def test_build_health_on_repo_is_read_only_and_structured():
     h = SH.build_health()
     assert h['level'] in ('green', 'yellow', 'red')
-    assert len(h['checks']) == 7
+    assert len(h['checks']) == 8
     assert all({'id', 'level', 'detail'} <= set(c) for c in h['checks'])

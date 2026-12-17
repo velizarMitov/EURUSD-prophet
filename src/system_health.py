@@ -9,6 +9,7 @@ Overall level: ``green`` | ``yellow`` | ``red``.
 
 from __future__ import annotations
 
+import json
 import os
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -136,6 +137,27 @@ def _check_ny_range(base_dir: str) -> dict:
     return {'id': 'ny_range_forward', 'level': 'ok', 'detail': ', '.join(parts)}
 
 
+def _check_fx_lab_drift(base_dir: str) -> dict:
+    snap_path = os.path.join(base_dir, 'results', 'fx_regime_adaptive', 'latest_snapshot.json')
+    if not os.path.exists(snap_path) or not os.path.getsize(snap_path):
+        return {'id': 'fx_lab_drift', 'level': 'ok', 'detail': 'awaiting fx-lab worker snapshot'}
+    try:
+        with open(snap_path, encoding='utf-8') as fh:
+            snap = json.load(fh)
+        drift = snap.get('drift') or {}
+        if not drift.get('available'):
+            return {'id': 'fx_lab_drift', 'level': 'ok', 'detail': drift.get('reason', 'insufficient history')}
+        lvl = str(drift.get('level', 'ok')).lower()
+        if lvl not in ('ok', 'warn', 'error'):
+            lvl = 'warn'
+        max_psi = float(drift.get('max_psi', 0.0))
+        wp = drift.get('worst_pair') or '-'
+        wf = drift.get('worst_feature') or '-'
+        return {'id': 'fx_lab_drift', 'level': lvl, 'detail': f'max PSI {max_psi:.3f} ({wp} / {wf})'}
+    except Exception as e:
+        return {'id': 'fx_lab_drift', 'level': 'warn', 'detail': f'{type(e).__name__}: {e}'}
+
+
 def build_health(base_dir: str = BASE_DIR, now=None) -> dict:
     checks = [
         _check_daily_log(base_dir, now),
@@ -144,6 +166,7 @@ def build_health(base_dir: str = BASE_DIR, now=None) -> dict:
         _check_csv_health('gold_logger', os.path.join(base_dir, 'results', 'gold', 'forward', 'health.csv')),
         _check_csv_health('external_tsfm', os.path.join(base_dir, 'results', 'external_tsfm', 'forward', 'health.csv')),
         _check_ny_range(base_dir),
+        _check_fx_lab_drift(base_dir),
         _check_provenance(base_dir),
     ]
     n_errors = sum(1 for c in checks if c['level'] == 'error')

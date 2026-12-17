@@ -1,0 +1,448 @@
+{
+  "family": "fx_regime_adaptive",
+  "generated_at": "2026-12-17T18:14:13+00:00",
+  "dry_run": false,
+  "config_digest": "4326a3c642d069c6670bef0a465e7015fd3cc39b3ea6725b41f39ac557cafb5c",
+  "disclosure": "Size forecast only (NY session bid range, gross of cost) \u2014 not a trading signal.",
+  "pairs": [
+    "EURUSD",
+    "GBPUSD",
+    "AUDUSD",
+    "USDJPY",
+    "USDCHF",
+    "USDCAD"
+  ],
+  "n_folds": 7,
+  "n_oos_days": 800,
+  "date_range": "2023-07-03 .. 2026-08-03",
+  "alpha": 0.008333333333333333,
+  "family_size": 6,
+  "environment": {
+    "python": "C:\\Users\\test\\EURUSD-prophet\\.venv-fx-lab\\Scripts\\python.exe"
+  },
+  "challengers": [
+    {
+      "name": "static_harx",
+      "role": "reference",
+      "status": "ok",
+      "mse": 0.155282,
+      "diff": 0.0,
+      "pct_change": 0.0,
+      "ci_lower": null,
+      "ci_upper": null,
+      "verdict": "REFERENCE"
+    },
+    {
+      "name": "hmm_harx",
+      "role": "challenger",
+      "status": "ok",
+      "meta": {
+        "backend": "hmmlearn"
+      },
+      "mse": 0.155304,
+      "diff": 2.1e-05,
+      "pct_change": 0.014,
+      "ci_lower": -0.000958,
+      "ci_upper": 0.001004,
+      "verdict": "DROP"
+    },
+    {
+      "name": "kalman_harx",
+      "role": "challenger",
+      "status": "ok",
+      "meta": {},
+      "mse": 0.154349,
+      "diff": -0.000934,
+      "pct_change": -0.601,
+      "ci_lower": -0.004368,
+      "ci_upper": 0.001862,
+      "verdict": "DROP"
+    },
+    {
+      "name": "catboost",
+      "role": "challenger",
+      "status": "ok",
+      "meta": {},
+      "mse": 0.165719,
+      "diff": 0.010437,
+      "pct_change": 6.721,
+      "ci_lower": 0.003611,
+      "ci_upper": 0.017897,
+      "verdict": "DROP"
+    },
+    {
+      "name": "tabm",
+      "role": "challenger",
+      "status": "ok",
+      "meta": {
+        "device": "cuda"
+      },
+      "mse": 0.173151,
+      "diff": 0.017869,
+      "pct_change": 11.507,
+      "ci_lower": 0.009442,
+      "ci_upper": 0.026016,
+      "verdict": "DROP"
+    },
+    {
+      "name": "tabpfn",
+      "role": "challenger",
+      "status": "ok",
+      "meta": {
+        "device": "cuda"
+      },
+      "mse": 0.156356,
+      "diff": 0.001074,
+      "pct_change": 0.692,
+      "ci_lower": -0.00344,
+      "ci_upper": 0.00583,
+      "verdict": "DROP"
+    },
+    {
+      "name": "itransformer",
+      "role": "challenger",
+      "status": "ok",
+      "meta": {
+        "device": "cuda"
+      },
+      "mse": 0.157221,
+      "diff": 0.001939,
+      "pct_change": 1.249,
+      "ci_lower": -0.003372,
+      "ci_upper": 0.0069,
+      "verdict": "DROP"
+    }
+  ],
+  "per_pair_scoreboard": {
+    "EURUSD": {
+      "static_harx_mse": 0.149372,
+      "hmm_harx": {
+        "mse": 0.151422,
+        "pct_change": 1.37
+      },
+      "kalman_harx": {
+        "mse": 0.148968,
+        "pct_change": -0.27
+      },
+      "catboost": {
+        "mse": 0.165562,
+        "pct_change": 10.84
+      },
+      "tabm": {
+        "mse": 0.167514,
+        "pct_change": 12.15
+      },
+      "tabpfn": {
+        "mse": 0.15542,
+        "pct_change": 4.05
+      },
+      "itransformer": {
+        "mse": 0.150955,
+        "pct_change": 1.06
+      }
+    },
+    "GBPUSD": {
+      "static_harx_mse": 0.137155,
+      "hmm_harx": {
+        "mse": 0.136006,
+        "pct_change": -0.84
+      },
+      "kalman_harx": {
+        "mse": 0.137871,
+        "pct_change": 0.52
+      },
+      "catboost": {
+        "mse": 0.141492,
+        "pct_change": 3.16
+      },
+      "tabm": {
+        "mse": 0.151398,
+        "pct_change": 10.38
+      },
+      "tabpfn": {
+        "mse": 0.134708,
+        "pct_change": -1.78
+      },
+      "itransformer": {
+        "mse": 0.137642,
+        "pct_change": 0.36
+      }
+    },
+    "AUDUSD": {
+      "static_harx_mse": 0.155327,
+      "hmm_harx": {
+        "mse": 0.155745,
+        "pct_change": 0.27
+      },
+      "kalman_harx": {
+        "mse": 0.156484,
+        "pct_change": 0.75
+      },
+      "catboost": {
+        "mse": 0.158289,
+        "pct_change": 1.91
+      },
+      "tabm": {
+        "mse": 0.165019,
+        "pct_change": 6.24
+      },
+      "tabpfn": {
+        "mse": 0.153266,
+        "pct_change": -1.33
+      },
+      "itransformer": {
+        "mse": 0.153687,
+        "pct_change": -1.06
+      }
+    },
+    "USDJPY": {
+      "static_harx_mse": 0.202627,
+      "hmm_harx": {
+        "mse": 0.202379,
+        "pct_change": -0.12
+      },
+      "kalman_harx": {
+        "mse": 0.198835,
+        "pct_change": -1.87
+      },
+      "catboost": {
+        "mse": 0.220132,
+        "pct_change": 8.64
+      },
+      "tabm": {
+        "mse": 0.234215,
+        "pct_change": 15.59
+      },
+      "tabpfn": {
+        "mse": 0.205587,
+        "pct_change": 1.46
+      },
+      "itransformer": {
+        "mse": 0.216382,
+        "pct_change": 6.79
+      }
+    },
+    "USDCHF": {
+      "static_harx_mse": 0.136534,
+      "hmm_harx": {
+        "mse": 0.136073,
+        "pct_change": -0.34
+      },
+      "kalman_harx": {
+        "mse": 0.133376,
+        "pct_change": -2.31
+      },
+      "catboost": {
+        "mse": 0.147505,
+        "pct_change": 8.04
+      },
+      "tabm": {
+        "mse": 0.159278,
+        "pct_change": 16.66
+      },
+      "tabpfn": {
+        "mse": 0.138483,
+        "pct_change": 1.43
+      },
+      "itransformer": {
+        "mse": 0.136257,
+        "pct_change": -0.2
+      }
+    },
+    "USDCAD": {
+      "static_harx_mse": 0.15068,
+      "hmm_harx": {
+        "mse": 0.150197,
+        "pct_change": -0.32
+      },
+      "kalman_harx": {
+        "mse": 0.150558,
+        "pct_change": -0.08
+      },
+      "catboost": {
+        "mse": 0.161334,
+        "pct_change": 7.07
+      },
+      "tabm": {
+        "mse": 0.161481,
+        "pct_change": 7.17
+      },
+      "tabpfn": {
+        "mse": 0.150673,
+        "pct_change": -0.0
+      },
+      "itransformer": {
+        "mse": 0.148402,
+        "pct_change": -1.51
+      }
+    }
+  },
+  "drift": {
+    "available": true,
+    "level": "error",
+    "max_psi": 3.16111,
+    "worst_pair": "USDJPY",
+    "worst_feature": "log_ny_range_ma20",
+    "warn_psi": 0.1,
+    "error_psi": 0.25,
+    "recent_days": 30,
+    "pairs": {
+      "EURUSD": {
+        "available": true,
+        "level": "error",
+        "n_reference": 992,
+        "n_recent": 30,
+        "max_psi": 1.66024,
+        "worst_feature": "log_ny_range_ma20",
+        "warn_psi": 0.1,
+        "error_psi": 0.25,
+        "per_feature": {
+          "log_ny_range_lag1": 0.32304,
+          "log_ny_range_ma5": 1.02304,
+          "log_ny_range_ma20": 1.66024,
+          "log_asia_range": 0.45498,
+          "log_london_range": 0.668,
+          "log_data_hour_range": 0.77811,
+          "abs_data_hour_return": 0.58975,
+          "london_range_ratio": 0.0952,
+          "data_hour_range_ratio": 0.1737,
+          "cross_pre_range_ratio": 0.14217,
+          "day_of_week": 0.00045,
+          "is_nfp_day": 5e-05,
+          "is_fomc_day": 0.00733
+        },
+        "prediction_psi": 0.63699
+      },
+      "GBPUSD": {
+        "available": true,
+        "level": "error",
+        "n_reference": 992,
+        "n_recent": 30,
+        "max_psi": 2.43941,
+        "worst_feature": "log_ny_range_ma20",
+        "warn_psi": 0.1,
+        "error_psi": 0.25,
+        "per_feature": {
+          "log_ny_range_lag1": 0.24609,
+          "log_ny_range_ma5": 0.78659,
+          "log_ny_range_ma20": 2.43941,
+          "log_asia_range": 0.65203,
+          "log_london_range": 0.37504,
+          "log_data_hour_range": 0.63611,
+          "abs_data_hour_return": 0.21248,
+          "london_range_ratio": 0.21218,
+          "data_hour_range_ratio": 0.15571,
+          "cross_pre_range_ratio": 0.14217,
+          "day_of_week": 0.00045,
+          "is_nfp_day": 5e-05,
+          "is_fomc_day": 0.00733
+        },
+        "prediction_psi": 0.49671
+      },
+      "AUDUSD": {
+        "available": true,
+        "level": "error",
+        "n_reference": 992,
+        "n_recent": 30,
+        "max_psi": 1.98473,
+        "worst_feature": "log_ny_range_ma20",
+        "warn_psi": 0.1,
+        "error_psi": 0.25,
+        "per_feature": {
+          "log_ny_range_lag1": 0.52343,
+          "log_ny_range_ma5": 1.45292,
+          "log_ny_range_ma20": 1.98473,
+          "log_asia_range": 0.8425,
+          "log_london_range": 0.71433,
+          "log_data_hour_range": 0.66552,
+          "abs_data_hour_return": 0.3394,
+          "london_range_ratio": 0.31001,
+          "data_hour_range_ratio": 0.53155,
+          "cross_pre_range_ratio": 0.14217,
+          "day_of_week": 0.00045,
+          "is_nfp_day": 5e-05,
+          "is_fomc_day": 0.00733
+        },
+        "prediction_psi": 0.85792
+      },
+      "USDJPY": {
+        "available": true,
+        "level": "error",
+        "n_reference": 992,
+        "n_recent": 30,
+        "max_psi": 3.16111,
+        "worst_feature": "log_ny_range_ma20",
+        "warn_psi": 0.1,
+        "error_psi": 0.25,
+        "per_feature": {
+          "log_ny_range_lag1": 1.35535,
+          "log_ny_range_ma5": 2.33814,
+          "log_ny_range_ma20": 3.16111,
+          "log_asia_range": 1.02815,
+          "log_london_range": 0.84524,
+          "log_data_hour_range": 1.22842,
+          "abs_data_hour_return": 0.74766,
+          "london_range_ratio": 0.41865,
+          "data_hour_range_ratio": 0.05035,
+          "cross_pre_range_ratio": 0.14217,
+          "day_of_week": 0.00045,
+          "is_nfp_day": 5e-05,
+          "is_fomc_day": 0.00733
+        },
+        "prediction_psi": 1.64382
+      },
+      "USDCHF": {
+        "available": true,
+        "level": "error",
+        "n_reference": 992,
+        "n_recent": 30,
+        "max_psi": 1.13136,
+        "worst_feature": "log_ny_range_ma20",
+        "warn_psi": 0.1,
+        "error_psi": 0.25,
+        "per_feature": {
+          "log_ny_range_lag1": 0.26095,
+          "log_ny_range_ma5": 0.43918,
+          "log_ny_range_ma20": 1.13136,
+          "log_asia_range": 0.56398,
+          "log_london_range": 0.35127,
+          "log_data_hour_range": 0.57289,
+          "abs_data_hour_return": 0.15283,
+          "london_range_ratio": 0.29332,
+          "data_hour_range_ratio": 0.15399,
+          "cross_pre_range_ratio": 0.14217,
+          "day_of_week": 0.00045,
+          "is_nfp_day": 5e-05,
+          "is_fomc_day": 0.00733
+        },
+        "prediction_psi": 0.15289
+      },
+      "USDCAD": {
+        "available": true,
+        "level": "error",
+        "n_reference": 992,
+        "n_recent": 30,
+        "max_psi": 1.89778,
+        "worst_feature": "log_ny_range_ma20",
+        "warn_psi": 0.1,
+        "error_psi": 0.25,
+        "per_feature": {
+          "log_ny_range_lag1": 0.64295,
+          "log_ny_range_ma5": 1.45969,
+          "log_ny_range_ma20": 1.89778,
+          "log_asia_range": 0.36525,
+          "log_london_range": 0.56274,
+          "log_data_hour_range": 0.54711,
+          "abs_data_hour_return": 0.41653,
+          "london_range_ratio": 0.17483,
+          "data_hour_range_ratio": 0.06837,
+          "cross_pre_range_ratio": 0.14217,
+          "day_of_week": 0.00045,
+          "is_nfp_day": 5e-05,
+          "is_fomc_day": 0.00733
+        },
+        "prediction_psi": 0.49483
+      }
+    }
+  }
+}

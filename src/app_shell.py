@@ -28,7 +28,7 @@ MARKER = 'data-ps-shell'
 # Page routes the layer decorates. An explicit list, never a prefix match, so a
 # JSON or CSV route can never be rewritten by accident.
 PAGE_PATHS = ('/', '/gold', '/advanced', '/history', '/paper-trading', '/forecasts',
-              '/ny-range', '/rts', '/health',
+              '/ny-range', '/fx-lab', '/rts', '/health',
               '/h1-direction', '/kronos-volatility', '/kronos-direction', '/second-opinion', '/gold-analytics')
 
 BRAND = {'bg': 'EUR/USD Prophet', 'en': 'EUR/USD Prophet'}
@@ -39,6 +39,7 @@ NAV = (
     ('/gold-analytics', {'bg': 'Анализ на златото', 'en': 'Gold analytics'}),
     ('/forecasts', {'bg': 'Прогнози', 'en': 'Forecasts'}),
     ('/ny-range', {'bg': 'NY диапазон', 'en': 'NY range'}),
+    ('/fx-lab', {'bg': 'FX Лаборатория', 'en': 'FX Lab'}),
     ('/history', {'bg': 'История', 'en': 'History'}),
     ('/paper-trading', {'bg': 'Симулация', 'en': 'Paper trading'}),
     ('/advanced', {'bg': 'Конзола', 'en': 'Research console'}),

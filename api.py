@@ -854,6 +854,21 @@ def ny_range_page():
     return FileResponse(path, headers={"Cache-Control": "no-store"})
 
 
+@app.get("/api/fx-lab")
+def fx_lab_endpoint():
+    """Read-only multi-currency FX Lab summary (regimes, challengers, SHAP, PSI drift)."""
+    from src.fx_regime_adaptive.view import build_fx_lab_view
+    return build_fx_lab_view(BASE_DIR)
+
+
+@app.get("/fx-lab")
+def fx_lab_page():
+    path = os.path.join(static_dir, "fx_lab.html")
+    if not os.path.exists(path):
+        raise HTTPException(status_code=404, detail="static/fx_lab.html is missing")
+    return FileResponse(path, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/api/rts")
 def rts_endpoint():
     """Read-only RTS signals summary, forward counter, and Gmail sync status."""

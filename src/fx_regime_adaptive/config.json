@@ -1,0 +1,100 @@
+{
+  "family": "fx_regime_adaptive",
+  "pairs": ["EURUSD", "GBPUSD", "AUDUSD", "USDJPY", "USDCHF", "USDCAD"],
+  "cache_map": {
+    "EURUSD": {"file": "EURUSD_h1.csv", "invert": false},
+    "GBPUSD": {"file": "GBPUSD_h1.csv", "invert": false},
+    "AUDUSD": {"file": "AUDUSD_h1.csv", "invert": false},
+    "USDJPY": {"file": "JPYUSD_h1.csv", "invert": true},
+    "USDCHF": {"file": "CHFUSD_h1.csv", "invert": true},
+    "USDCAD": {"file": "CADUSD_h1.csv", "invert": true}
+  },
+  "paths": {
+    "raw_h1_dir": "results/external_kronos/rankic/raw",
+    "fomc_dates": "results/fomc_dates.csv",
+    "results": "results/fx_regime_adaptive",
+    "artifacts": "research_models/fx_regime_adaptive"
+  },
+  "session": {
+    "asia_hours": [0, 8],
+    "london_hours": [9, 13],
+    "data_hour": 14,
+    "pre_hours": [0, 14],
+    "target_hours": [15, 21],
+    "range_window_days": 20,
+    "har_windows": [1, 5, 20]
+  },
+  "features": {
+    "har_columns": ["log_ny_range_lag1", "log_ny_range_ma5", "log_ny_range_ma20"],
+    "columns": [
+      "log_ny_range_lag1", "log_ny_range_ma5", "log_ny_range_ma20",
+      "log_asia_range", "log_london_range", "log_data_hour_range", "abs_data_hour_return",
+      "london_range_ratio", "data_hour_range_ratio", "cross_pre_range_ratio",
+      "day_of_week", "is_nfp_day", "is_fomc_day"
+    ]
+  },
+  "folds": {
+    "first_eval_start": "2023-07-01",
+    "fold_months": 6,
+    "val_fraction": 0.15,
+    "embargo_days": 1
+  },
+  "hmm": {
+    "n_states": 2,
+    "n_iter": 100,
+    "random_state": 42
+  },
+  "kalman": {
+    "q_grid": [1e-6, 1e-5, 1e-4, 5e-4, 2e-3],
+    "ridge_init": 1.0
+  },
+  "catboost": {
+    "iterations": 1200,
+    "depth": 4,
+    "learning_rate": 0.03,
+    "l2_leaf_reg": 5.0,
+    "early_stopping_rounds": 80,
+    "random_seed": 42
+  },
+  "tabm": {
+    "k_heads": 8,
+    "hidden": [32, 16],
+    "dropout": 0.2,
+    "lr": 0.002,
+    "weight_decay": 0.001,
+    "batch_size": 128,
+    "max_epochs": 200,
+    "patience": 20,
+    "seed": 42,
+    "allow_cpu": true
+  },
+  "itransformer": {
+    "lookback_days": 5,
+    "d_model": 32,
+    "nhead": 4,
+    "num_layers": 2,
+    "dim_feedforward": 64,
+    "dropout": 0.2,
+    "lr": 0.0015,
+    "weight_decay": 0.001,
+    "batch_size": 64,
+    "max_epochs": 200,
+    "patience": 20,
+    "seed": 42,
+    "allow_cpu": true
+  },
+  "drift": {
+    "n_bins": 10,
+    "recent_days": 30,
+    "warn_psi": 0.10,
+    "error_psi": 0.25
+  },
+  "scoring": {
+    "challengers": ["hmm_harx", "kalman_harx", "catboost", "tabm", "tabpfn", "itransformer"],
+    "alpha": 0.008333333333333333,
+    "family_size": 6,
+    "block_days": 5,
+    "resamples": 5000,
+    "seed": 20261217
+  }
+}

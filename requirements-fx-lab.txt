@@ -1,0 +1,13 @@
+# Isolated FX Lab dependencies (.venv-fx-lab ONLY — NEVER install into .venv)
+# Used exclusively by src/fx_regime_adaptive/worker.py.
+# api.py imports only the lightweight read-only src/fx_regime_adaptive/view.py.
+numpy>=1.26,<3
+scipy>=1.11
+pandas>=2.1
+scikit-learn>=1.4
+lightgbm>=4.3
+hmmlearn>=0.3.2
+catboost>=1.2.5
+shap>=0.45
+tabpfn>=2.0
+torch>=2.2

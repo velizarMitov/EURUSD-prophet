@@ -1,0 +1,7 @@
+cell_id,challenger,reference,n_oos_days,n_pairs,mse_ref,mse_challenger,mse_diff,pct_change,ci_lower,ci_upper,alpha,verdict,note
+H_adapt.1_hmm_harx_vs_harx,hmm_harx,static_harx,800,6,0.155282,0.155304,2.1e-05,0.014,-0.000958,0.001004,0.008333,DROP,"gross of cost, bid prices, size only"
+H_adapt.2_kalman_harx_vs_harx,kalman_harx,static_harx,800,6,0.155282,0.154349,-0.000934,-0.601,-0.004368,0.001862,0.008333,DROP,"gross of cost, bid prices, size only"
+H_adapt.3_catboost_vs_harx,catboost,static_harx,800,6,0.155282,0.165719,0.010437,6.721,0.003611,0.017897,0.008333,DROP,"gross of cost, bid prices, size only"
+H_adapt.4_tabm_vs_harx,tabm,static_harx,800,6,0.155282,0.173151,0.017869,11.507,0.009442,0.026016,0.008333,DROP,"gross of cost, bid prices, size only"
+H_adapt.5_tabpfn_vs_harx,tabpfn,static_harx,800,6,0.155282,0.156356,0.001074,0.692,-0.00344,0.00583,0.008333,DROP,"gross of cost, bid prices, size only"
+H_adapt.6_itransformer_vs_harx,itransformer,static_harx,800,6,0.155282,0.157221,0.001939,1.249,-0.003372,0.0069,0.008333,DROP,"gross of cost, bid prices, size only"
