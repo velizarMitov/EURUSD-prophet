@@ -1,0 +1,38 @@
+{
+  "config_digest": "4326a3c642d069c6670bef0a465e7015fd3cc39b3ea6725b41f39ac557cafb5c",
+  "created_utc": "2026-12-17T17:59:46+00:00",
+  "family": "fx_regime_adaptive",
+  "input_digests": {
+    "AUDUSD:AUDUSD_h1.csv": "9375625c4c38a50ef96477e14d3759c22a4f7b19892cf490113b971add465fe0",
+    "EURUSD:EURUSD_h1.csv": "d2a89d5539c99b8352facff643cf7145ac85fa831fe6d8f4cb4e173aeda37376",
+    "GBPUSD:GBPUSD_h1.csv": "c8522da7070787c932dae809a79d6839e78b9b5522ac58be002e490c87a62f05",
+    "USDCAD:CADUSD_h1.csv": "6fe886c6e3c63c6199fafa9b91c76d9b7077d36878c154d0de664da5ac52ab75",
+    "USDCHF:CHFUSD_h1.csv": "b139e6bc95b85cea6e5336c35dd8a347eab6ca15cce17e65bfd665bc35952e36",
+    "USDJPY:JPYUSD_h1.csv": "35096abfc27a34cc053187e9414a8beb386503205f31bd303e31ad15a9ce9170",
+    "fomc_dates.csv": "7912c9edd8f7f16263f9156ad474ad57671cf0e6759cd704fe58c32c2ec16c4d"
+  },
+  "pairs": [
+    "EURUSD",
+    "GBPUSD",
+    "AUDUSD",
+    "USDJPY",
+    "USDCHF",
+    "USDCAD"
+  ],
+  "reference": "static_harx",
+  "scoring": {
+    "alpha": 0.008333333333333333,
+    "block_days": 5,
+    "challengers": [
+      "hmm_harx",
+      "kalman_harx",
+      "catboost",
+      "tabm",
+      "tabpfn",
+      "itransformer"
+    ],
+    "family_size": 6,
+    "resamples": 5000,
+    "seed": 20261217
+  }
+}
