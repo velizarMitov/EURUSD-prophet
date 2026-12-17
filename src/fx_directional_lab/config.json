@@ -1,0 +1,75 @@
+{
+  "project": "fx_directional_alpha_lab",
+  "paths": {
+    "eurusd_h1": "results/eurusd_h1.csv",
+    "eurusd_m15": "results/eurusd_m15.csv",
+    "spread_h1": "results/fx_ny_orb/live/EURUSD_h1.csv",
+    "macro_panel": "results/macro_panel/panel_monthly.csv",
+    "macro_dir": "results/macro_panel",
+    "fomc_dates": "results/fomc_dates.csv",
+    "fomc_tone_cache": "results/fx_directional_lab/fomc_tone_cache.csv",
+    "results": "results/fx_directional_lab"
+  },
+  "costs": {
+    "slippage_bps": 0.4,
+    "spread_quantile": 0.75,
+    "default_spread_bps": 1.0,
+    "rollover_hours_berlin": [22, 23, 0],
+    "point_size_eurusd": 0.00001
+  },
+  "family_a": {
+    "name": "selective_h1_and_bars",
+    "family_size": 4,
+    "alpha": 0.0125,
+    "block_days": 5,
+    "resamples": 4000,
+    "seed": 20261218,
+    "n_folds": 5,
+    "min_train_frac": 0.45,
+    "purge_bars": 4,
+    "embargo_bars": 24,
+    "conf_top_quantile": 0.85,
+    "vol_cost_multiple": 3.0,
+    "active_hours_berlin": [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "hold_hours_multi": 4,
+    "fracdiff": {
+      "d_grid": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+      "thresh": 0.0001,
+      "max_len": 120,
+      "adf_crit": -2.86
+    },
+    "range_bars": {
+      "calib_hours": 2,
+      "min_threshold": 0.0012,
+      "max_threshold": 0.0035
+    }
+  },
+  "family_b": {
+    "name": "macro_causal_and_tone",
+    "family_size": 3,
+    "alpha": 0.016666666666666666,
+    "block_months": 6,
+    "block_events": 4,
+    "resamples": 4000,
+    "seed": 20261219,
+    "dml": {
+      "n_splits": 5,
+      "ridge_alpha": 10.0,
+      "min_train_months": 60
+    },
+    "cpi_drift": {
+      "release_hour_berlin": 14,
+      "release_minute_berlin": 30,
+      "entry_hour_berlin": 14,
+      "entry_minute_berlin": 45,
+      "exit_hour_berlin": 21,
+      "rolling_median_months": 12,
+      "min_abs_surprise_pct": 0.05
+    },
+    "fomc_tone": {
+      "min_year": 2008,
+      "hold_trading_days": 21,
+      "min_train_meetings": 24
+    }
+  }
+}

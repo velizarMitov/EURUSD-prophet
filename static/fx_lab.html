@@ -44,6 +44,12 @@ th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line)}
 th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll-x{overflow-x:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.tab-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
 </style>
 </head>
 <body>
@@ -53,21 +59,52 @@ th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em
     <p data-i18n="subtitle"></p>
   </header>
   <div class="notice" id="noticeBox" data-i18n="notice"></div>
-  <div class="meta" id="metaStrip" style="margin-bottom:12px"></div>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="range" data-i18n="tab_range"></button>
+    <button type="button" class="tab-btn" data-tab="dir_a" data-i18n="tab_dir_a"></button>
+    <button type="button" class="tab-btn" data-tab="dir_b" data-i18n="tab_dir_b"></button>
+  </div>
 
-  <section class="grid" id="pairGrid"></section>
+  <div class="tab-pane active" id="pane-range">
+    <div class="meta" id="metaStrip" style="margin-bottom:12px"></div>
+    <section class="grid" id="pairGrid"></section>
 
-  <section class="card sec">
-    <h2 data-i18n="bench_title"></h2>
-    <div class="meta" data-i18n="bench_desc"></div>
-    <div class="scroll-x" id="benchTable"></div>
-  </section>
+    <section class="card sec">
+      <h2 data-i18n="bench_title"></h2>
+      <div class="meta" data-i18n="bench_desc"></div>
+      <div class="scroll-x" id="benchTable"></div>
+    </section>
 
-  <section class="card sec">
-    <h2 data-i18n="drift_title"></h2>
-    <div class="meta" id="driftSummary"></div>
-    <div class="scroll-x" id="driftTable"></div>
-  </section>
+    <section class="card sec">
+      <h2 data-i18n="drift_title"></h2>
+      <div class="meta" id="driftSummary"></div>
+      <div class="scroll-x" id="driftTable"></div>
+    </section>
+  </div>
+
+  <div class="tab-pane" id="pane-dir_a">
+    <section class="card">
+      <h2 data-i18n="dir_a_title"></h2>
+      <div class="meta" id="dirACost"></div>
+      <div class="scroll-x" id="dirATable"></div>
+    </section>
+  </div>
+
+  <div class="tab-pane" id="pane-dir_b">
+    <section class="card">
+      <h2 data-i18n="dir_b_title"></h2>
+      <div class="meta" data-i18n="dir_b_desc"></div>
+      <div class="scroll-x" id="dirBTable"></div>
+    </section>
+    <section class="card sec">
+      <h2 data-i18n="dml_title"></h2>
+      <div class="scroll-x" id="dmlTable"></div>
+    </section>
+    <section class="card sec">
+      <h2 data-i18n="fomc_title"></h2>
+      <div class="scroll-x" id="fomcTable"></div>
+    </section>
+  </div>
 </div>
 <script>
 const I18N = {
@@ -102,6 +139,15 @@ const I18N = {
   col_max_psi: {bg: 'Макс PSI', en: 'Max PSI'},
   col_worst: {bg: 'Най-дрейфащ фактор', en: 'Worst feature'},
   col_pred_psi: {bg: 'PSI на прогнозите', en: 'Prediction PSI'},
+  tab_range: {bg: 'NY Range Lab (6 двойки)', en: 'NY Range Lab (6 majors)'},
+  tab_dir_a: {bg: 'Посока: H1 + FracDiff + Range Bars', en: 'Direction: H1 + FracDiff + Range Bars'},
+  tab_dir_b: {bg: 'Макро Double ML, CPI & FOMC тон', en: 'Macro Double ML, CPI & FOMC Tone'},
+  dir_a_title: {bg: 'Семейство A — Интрадневна посока СЛЕД спред + слипидж (Бонферони α = 0.0125)', en: 'Family A — Intraday Direction NET of Spread + Slippage (Bonferroni α = 0.0125)'},
+  dir_b_title: {bg: 'Семейство B — Външни данни: Double ML, US CPI Drift & FOMC Тон (α = 0.0167)', en: 'Family B — External Info: Double ML, US CPI Drift & FOMC Tone (α = 0.0167)'},
+  dir_b_desc: {bg: 'Използва само ALFRED first-print макро-изненади и официални FOMC изявления (без OHLC преобучение).', en: 'Uses strictly ALFRED first-print macro surprises and official FOMC policy statements.'},
+  dml_title: {bg: 'Double ML причинно-следствени ефекти θ (bps на 1 SD изненада, Foreign − US)', en: 'Double ML Causal Effects θ (bps per 1-SD surprise, Foreign − US)'},
+  fomc_title: {bg: 'Последни FOMC изявления (Hawkish − Dovish тон и 1M EUR/USD ход)', en: 'Recent FOMC Statements (Hawkish − Dovish Tone & 1M EUR/USD Move)'},
+  dir_await: {bg: 'Още няма резултати от directional lab.', en: 'No directional lab results generated yet.'},
 };
 
 let lang = 'bg';
@@ -222,7 +268,64 @@ function render() {
     </tr></thead>
     <tbody>${dRows}</tbody>
   </table>` : '';
+
+  renderDirectional(data.directional_lab);
 }
+
+function renderDirectional(dl) {
+  if (!dl || !dl.available) {
+    document.getElementById('dirACost').textContent = t('dir_await');
+    document.getElementById('dirATable').innerHTML = '';
+    document.getElementById('dirBTable').innerHTML = `<p class="meta">${esc(t('dir_await'))}</p>`;
+    document.getElementById('dmlTable').innerHTML = '';
+    document.getElementById('fomcTable').innerHTML = '';
+    return;
+  }
+  const fa = dl.family_a || {};
+  const fb = dl.family_b || {};
+  const cm = fa.cost_model || {};
+  document.getElementById('dirACost').textContent =
+    `Cost model: London/NY median ${cm.london_ny_median_cost_bps ?? '—'} bps (75th-pct spread + ${cm.slippage_bps ?? '—'} bps slippage) · Rollover blocked: ${(cm.rollover_hours_berlin || []).join(', ')} Berlin`;
+
+  const renderCells = (cells) => `<table>
+    <thead><tr><th>Cell</th><th>Experiment</th><th>N</th><th>Value</th><th>Bonferroni CI</th><th>Verdict</th></tr></thead>
+    <tbody>${(cells || []).map((c) => {
+      const val = c.value != null ? (c.value >= 0 ? '+' : '') + Number(c.value).toFixed(4) : '—';
+      const ci = (c.ci_lower != null && c.ci_upper != null)
+        ? `[${Number(c.ci_lower).toFixed(4)}, ${Number(c.ci_upper).toFixed(4)}]` : esc(c.reason || '—');
+      return `<tr><td><b>${esc(c.cell_id)}</b></td><td>${esc(c.title)}</td><td class="num">${esc(c.n_trades ?? 0)}</td>
+        <td class="num">${val}</td><td class="num">${ci}</td><td>${verdictPill(c.verdict)}</td></tr>`;
+    }).join('')}</tbody></table>`;
+
+  document.getElementById('dirATable').innerHTML = renderCells(fa.cells);
+  document.getElementById('dirBTable').innerHTML = renderCells(fb.cells);
+
+  const effs = ((fb.cells || [])[0] || {}).causal_effects || {};
+  document.getElementById('dmlTable').innerHTML = Object.keys(effs).length ? `<table>
+    <thead><tr><th>Treatment (Foreign − US)</th><th>θ (bps / 1 SD)</th><th>98.33% CI</th><th>Significant</th></tr></thead>
+    <tbody>${Object.entries(effs).map(([k, v]) => `<tr>
+      <td><b>${esc(k)}</b></td><td class="num">${Number(v.theta_bps_per_sd).toFixed(2)}</td>
+      <td class="num">[${Number(v.ci_lower).toFixed(2)}, ${Number(v.ci_upper).toFixed(2)}]</td>
+      <td>${verdictPill(v.significant ? 'KEEP' : 'DROP')}</td></tr>`).join('')}</tbody></table>` : '';
+
+  const fomc = ((fb.cells || [])[2] || {}).latest_statements || [];
+  document.getElementById('fomcTable').innerHTML = fomc.length ? `<table>
+    <thead><tr><th>FOMC Date</th><th>Tone Score</th><th>ΔTone</th><th>Signal</th><th>1M EUR/USD (bps)</th></tr></thead>
+    <tbody>${fomc.slice().reverse().map((r) => `<tr>
+      <td>${esc(r.date)}</td><td class="num">${Number(r.tone_score).toFixed(3)}</td>
+      <td class="num">${Number(r.tone_delta).toFixed(3)}</td><td>${esc(r.direction)}</td>
+      <td class="num">${Number(r.ret_1m_bps).toFixed(1)}</td></tr>`).join('')}</tbody></table>` : '';
+}
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    const pane = document.getElementById('pane-' + btn.dataset.tab);
+    if (pane) pane.classList.add('active');
+  });
+});
 
 window.addEventListener('ps:lang', (ev) => {
   if (ev.detail && (ev.detail.lang === 'bg' || ev.detail.lang === 'en')) { lang = ev.detail.lang; render(); }

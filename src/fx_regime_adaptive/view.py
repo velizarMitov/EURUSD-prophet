@@ -44,6 +44,13 @@ def build_fx_lab_view(base_dir: str = BASE_DIR) -> dict:
     prereg = _load_json(os.path.join(res_dir, 'PRE_REGISTRATION.json'))
     log_rows = _load_csv_rows(os.path.join(res_dir, 'fx_regime_adaptive_hypothesis_log.csv'))
 
+    dir_summary = _load_json(os.path.join(base_dir, 'results', 'fx_directional_lab', 'summary.json'))
+    directional_lab = (
+        {'available': True, **dir_summary}
+        if dir_summary is not None
+        else {'available': False, 'reason': 'awaiting_directional_lab_run'}
+    )
+
     if summary is None and snapshot is None:
         return {
             'available': False,
@@ -57,6 +64,7 @@ def build_fx_lab_view(base_dir: str = BASE_DIR) -> dict:
             'latest_pairs': {},
             'drift': {'available': False, 'level': 'ok', 'max_psi': 0.0, 'pairs': {}},
             'hypothesis_log': log_rows,
+            'directional_lab': directional_lab,
         }
 
     drift = (snapshot or {}).get('drift') or (summary or {}).get('drift') or {
@@ -81,4 +89,5 @@ def build_fx_lab_view(base_dir: str = BASE_DIR) -> dict:
         'latest_pairs': (snapshot or {}).get('pairs', {}),
         'drift': drift,
         'hypothesis_log': log_rows,
+        'directional_lab': directional_lab,
     }

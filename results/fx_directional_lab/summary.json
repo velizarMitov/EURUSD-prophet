@@ -1,0 +1,287 @@
+{
+  "project": "fx_directional_alpha_lab",
+  "generated_at": "2026-12-17T18:55:22+00:00",
+  "dry_run": false,
+  "config_digest": "7a0db48b3570a65155598c75f85044889715d25ac606651235e48592c168b79e",
+  "disclosure": "Simulated historical research only (net of empirical hour-of-day spread + slippage for intraday cells; gross of swap/carry for monthly macro cells) \u2014 not a trading recommendation.",
+  "family_a": {
+    "family": "selective_h1_and_bars",
+    "alpha": 0.0125,
+    "family_size": 4,
+    "cost_model": {
+      "source": "results/fx_ny_orb/live/EURUSD_h1.csv",
+      "slippage_bps": 0.4,
+      "london_ny_median_cost_bps": 0.84,
+      "rollover_hours_berlin": [
+        0,
+        22,
+        23
+      ]
+    },
+    "cells": [
+      {
+        "cell_id": "H_dir_net.1",
+        "family": "selective_h1_and_bars",
+        "title": "Selective H1 Direction + Volatility Gate (1H hold, net of spread)",
+        "metric": "mean_net_bps",
+        "n_trades": 1929,
+        "n_days": 1029,
+        "win_rate_net": 0.4645,
+        "gross_mean_bps": 0.119,
+        "value": -0.761,
+        "ci_lower": -1.357,
+        "ci_upper": -0.229,
+        "alpha": 0.0125,
+        "verdict": "DROP"
+      },
+      {
+        "cell_id": "H_dir_net.2",
+        "family": "selective_h1_and_bars",
+        "title": "Causal FracDiff vs Standard Log-Returns (H1 OOS log-loss diff)",
+        "metric": "log_loss_diff",
+        "n_trades": 33706,
+        "n_days": 1672,
+        "median_d_star": 0.1,
+        "base_log_loss": 0.690356,
+        "fracdiff_log_loss": 0.69068,
+        "value": 0.000324,
+        "ci_lower": -8.1e-05,
+        "ci_upper": 0.000732,
+        "alpha": 0.0125,
+        "verdict": "DROP"
+      },
+      {
+        "cell_id": "H_dir_net.3",
+        "family": "selective_h1_and_bars",
+        "title": "Information-Driven Range Bars (thr=19.2 pips, net of spread)",
+        "metric": "mean_net_bps",
+        "n_trades": 5198,
+        "n_days": 1858,
+        "n_total_range_bars": 43771,
+        "range_threshold_pips": 19.2,
+        "win_rate_net": 0.5112,
+        "gross_mean_bps": 0.824,
+        "value": -0.03,
+        "ci_lower": -0.556,
+        "ci_upper": 0.476,
+        "alpha": 0.0125,
+        "verdict": "DROP"
+      },
+      {
+        "cell_id": "H_dir_net.4",
+        "family": "selective_h1_and_bars",
+        "title": "Selective H1 + FracDiff 4H London/NY Hold (net of spread)",
+        "metric": "mean_net_bps",
+        "n_trades": 643,
+        "n_days": 472,
+        "win_rate_net": 0.4961,
+        "gross_mean_bps": 0.107,
+        "value": -0.733,
+        "ci_lower": -3.264,
+        "ci_upper": 1.829,
+        "alpha": 0.0125,
+        "verdict": "DROP"
+      }
+    ]
+  },
+  "family_b": {
+    "family": "macro_causal_and_tone",
+    "alpha": 0.016666666666666666,
+    "family_size": 3,
+    "cells": [
+      {
+        "cell_id": "H_macro.1",
+        "family": "macro_causal_and_tone",
+        "title": "Cross-Fitted Double ML on ALFRED First-Print G10 Macro Surprises (1M)",
+        "metric": "mean_oos_bps_per_month",
+        "n_trades": 578,
+        "n_months": 76,
+        "win_rate": 0.5208,
+        "value": 13.871,
+        "ci_lower": -22.244,
+        "ci_upper": 63.796,
+        "alpha": 0.016666666666666666,
+        "verdict": "DROP",
+        "causal_effects": {
+          "cpi_diff_surprise": {
+            "theta_bps_per_sd": -6.944,
+            "ci_lower": -59.083,
+            "ci_upper": 22.277,
+            "significant": false
+          },
+          "unemp_diff_surprise": {
+            "theta_bps_per_sd": 4.371,
+            "ci_lower": -28.786,
+            "ci_upper": 67.367,
+            "significant": false
+          },
+          "rate3m_diff_surprise": {
+            "theta_bps_per_sd": 27.933,
+            "ci_lower": -39.561,
+            "ci_upper": 70.761,
+            "significant": false
+          },
+          "yield10y_diff_surprise": {
+            "theta_bps_per_sd": -23.747,
+            "ci_lower": -44.744,
+            "ci_upper": 7.156,
+            "significant": false
+          }
+        }
+      },
+      {
+        "cell_id": "H_macro.2",
+        "family": "macro_causal_and_tone",
+        "title": "US CPI Post-Announcement Drift (14:45 -> 21:00 Berlin, net of spread)",
+        "metric": "mean_net_bps_per_event",
+        "n_trades": 141,
+        "win_rate_net": 0.4894,
+        "gross_mean_bps": 1.903,
+        "cost_bps_per_trade": 0.841,
+        "value": 1.062,
+        "ci_lower": -6.94,
+        "ci_upper": 9.174,
+        "alpha": 0.016666666666666666,
+        "verdict": "DROP",
+        "recent_events": [
+          {
+            "publication_date": "2025-10-24",
+            "surprise_pct": 0.078,
+            "direction": "SHORT",
+            "entry_time": "2025-10-24 14:45:00+00:00",
+            "gross_bps": 5.5,
+            "net_bps": 4.66
+          },
+          {
+            "publication_date": "2025-12-18",
+            "surprise_pct": -0.0611,
+            "direction": "LONG",
+            "entry_time": "2025-12-18 14:45:00+00:00",
+            "gross_bps": -18.15,
+            "net_bps": -18.99
+          },
+          {
+            "publication_date": "2026-01-13",
+            "surprise_pct": 0.0534,
+            "direction": "SHORT",
+            "entry_time": "2026-01-13 14:45:00+00:00",
+            "gross_bps": 15.95,
+            "net_bps": 15.11
+          },
+          {
+            "publication_date": "2026-02-13",
+            "surprise_pct": -0.0828,
+            "direction": "LONG",
+            "entry_time": "2026-02-13 14:45:00+00:00",
+            "gross_bps": -6.91,
+            "net_bps": -7.75
+          },
+          {
+            "publication_date": "2026-04-10",
+            "surprise_pct": 0.6467,
+            "direction": "SHORT",
+            "entry_time": "2026-04-10 14:45:00+00:00",
+            "gross_bps": -6.65,
+            "net_bps": -7.49
+          },
+          {
+            "publication_date": "2026-05-12",
+            "surprise_pct": 0.3961,
+            "direction": "SHORT",
+            "entry_time": "2026-05-12 14:45:00+00:00",
+            "gross_bps": 3.41,
+            "net_bps": 2.57
+          },
+          {
+            "publication_date": "2026-06-10",
+            "surprise_pct": 0.1959,
+            "direction": "SHORT",
+            "entry_time": "2026-06-10 14:45:00+00:00",
+            "gross_bps": 4.24,
+            "net_bps": 3.4
+          },
+          {
+            "publication_date": "2026-07-14",
+            "surprise_pct": -0.7196,
+            "direction": "LONG",
+            "entry_time": "2026-07-14 14:45:00+00:00",
+            "gross_bps": -18.1,
+            "net_bps": -18.94
+          }
+        ]
+      },
+      {
+        "cell_id": "H_macro.3",
+        "family": "macro_causal_and_tone",
+        "title": "Official FOMC Hawkish-Dovish Tone Delta -> 1M EUR/USD Direction",
+        "metric": "mean_directional_bps",
+        "n_trades": 113,
+        "n_cached_statements": 151,
+        "win_rate": 0.4336,
+        "value": -6.418,
+        "ci_lower": -57.472,
+        "ci_upper": 43.419,
+        "alpha": 0.016666666666666666,
+        "verdict": "DROP",
+        "latest_statements": [
+          {
+            "date": "2025-05-07",
+            "tone_score": 0.8,
+            "tone_delta": 0.05,
+            "direction": "SHORT",
+            "ret_1m_bps": -155.25
+          },
+          {
+            "date": "2025-06-18",
+            "tone_score": 0.75,
+            "tone_delta": -0.05,
+            "direction": "LONG",
+            "ret_1m_bps": 196.83
+          },
+          {
+            "date": "2025-07-30",
+            "tone_score": 0.0,
+            "tone_delta": -0.75,
+            "direction": "LONG",
+            "ret_1m_bps": 228.32
+          },
+          {
+            "date": "2025-09-17",
+            "tone_score": -0.375,
+            "tone_delta": -0.375,
+            "direction": "LONG",
+            "ret_1m_bps": -105.82
+          },
+          {
+            "date": "2025-10-29",
+            "tone_score": -0.5,
+            "tone_delta": -0.125,
+            "direction": "LONG",
+            "ret_1m_bps": 27.63
+          },
+          {
+            "date": "2026-01-28",
+            "tone_score": 0.4,
+            "tone_delta": 0.9,
+            "direction": "SHORT",
+            "ret_1m_bps": 214.12
+          },
+          {
+            "date": "2026-04-29",
+            "tone_score": 0.167,
+            "tone_delta": -0.233,
+            "direction": "LONG",
+            "ret_1m_bps": -89.92
+          },
+          {
+            "date": "2026-06-17",
+            "tone_score": 0.75,
+            "tone_delta": 0.583,
+            "direction": "SHORT",
+            "ret_1m_bps": 54.2
+          }
+        ]
+      }
+    ]
+  }
+}

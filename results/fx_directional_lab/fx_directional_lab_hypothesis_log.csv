@@ -1,0 +1,8 @@
+cell_id,family,title,metric,n_trades,value,ci_lower,ci_upper,alpha,verdict
+H_dir_net.1,selective_h1_and_bars,"Selective H1 Direction + Volatility Gate (1H hold, net of spread)",mean_net_bps,1929,-0.761,-1.357,-0.229,0.0125,DROP
+H_dir_net.2,selective_h1_and_bars,Causal FracDiff vs Standard Log-Returns (H1 OOS log-loss diff),log_loss_diff,33706,0.000324,-8.1e-05,0.000732,0.0125,DROP
+H_dir_net.3,selective_h1_and_bars,"Information-Driven Range Bars (thr=19.2 pips, net of spread)",mean_net_bps,5198,-0.03,-0.556,0.476,0.0125,DROP
+H_dir_net.4,selective_h1_and_bars,Selective H1 + FracDiff 4H London/NY Hold (net of spread),mean_net_bps,643,-0.733,-3.264,1.829,0.0125,DROP
+H_macro.1,macro_causal_and_tone,Cross-Fitted Double ML on ALFRED First-Print G10 Macro Surprises (1M),mean_oos_bps_per_month,578,13.871,-22.244,63.796,0.016667,DROP
+H_macro.2,macro_causal_and_tone,"US CPI Post-Announcement Drift (14:45 -> 21:00 Berlin, net of spread)",mean_net_bps_per_event,141,1.062,-6.94,9.174,0.016667,DROP
+H_macro.3,macro_causal_and_tone,Official FOMC Hawkish-Dovish Tone Delta -> 1M EUR/USD Direction,mean_directional_bps,113,-6.418,-57.472,43.419,0.016667,DROP

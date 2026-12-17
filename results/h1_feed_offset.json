@@ -1,6 +1,6 @@
 {
- "offset_hours": -12,
- "accepted_at_utc": "2026-11-28T11:18:17.164744",
+ "offset_hours": 1,
+ "accepted_at_utc": "2026-12-17T18:55:59.693034",
  "pending": null,
  "history": [
   {
@@ -139,6 +139,12 @@
    "offset_hours": -12,
    "previous_offset_hours": 1,
    "accepted_at_utc": "2026-11-28T11:18:17.164744",
+   "reason": "clear_of_boundary"
+  },
+  {
+   "offset_hours": 1,
+   "previous_offset_hours": -12,
+   "accepted_at_utc": "2026-12-17T18:55:59.693034",
    "reason": "clear_of_boundary"
   }
  ]
