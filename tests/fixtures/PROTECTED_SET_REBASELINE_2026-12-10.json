@@ -1,0 +1,157 @@
+{
+  "rebaselined": "2026-12-10",
+  "reason": "A full production retrain (_train_pipeline.py) ran on 2026-10-14 (rc=0, 4356.8s, recorded in results/retrain.log) and was committed with a RETRAIN: declaration in 418fe94 (2026-10-21), followed by a4759a0 (2026-10-21) which refreshed models/volatility/ back to its declared digests. Neither commit updated the four *_protected_sha256.json fixtures for the remaining 13 retrained artifacts, leaving ProvenanceMonitor and /health flagging them as undeclared. Following the 2026-08-11, 2026-08-19 and 2026-09-19 precedents, every old->new digest is preserved below so the change stays auditable while restoring the guard to detect the NEXT undeclared change. No non-model fixture entry (code, config, or hypothesis registry) was modified.",
+  "supersedes": "PROTECTED_SET_REBASELINE_2026-09-19.json",
+  "caused_by": {
+    "kind": "declared retrain committed without updating SHA-256 fixtures",
+    "command": "python _train_pipeline.py",
+    "finished_at": "2026-10-14 08:17:59",
+    "elapsed_s": 4356.8,
+    "returncode": 0,
+    "commits": [
+      "418fe94656cfeb6768b8a986e3005ef9f1ade755",
+      "a4759a060e48ea2ed57bb89cf60189ebc4492303"
+    ],
+    "evidence": "results/retrain.log ('=== RETRAIN EXIT rc=0 elapsed=4356.8s at=2026-10-14 08:17:59 ===')"
+  },
+  "cleared_tests": [
+    "tests/test_artifact_provenance.py::test_real_fixtures_pin_the_served_set_and_it_is_clean_or_says_why",
+    "tests/test_external_kronos.py::test_protected_set_is_sha256_identical",
+    "tests/test_h1_direction_final.py::test_protected_set_is_sha256_identical",
+    "tests/test_h1_production.py::test_protected_set_is_sha256_identical",
+    "tests/test_kronos_volatility.py::test_protected_set_is_sha256_identical",
+    "tests/test_macro_tier_a.py::test_protected_set_is_sha256_identical"
+  ],
+  "changed": {
+    "models/baseline/lstm_multitask_eurusd.keras": {
+      "old_sha256": "a48b03f8ce4096d0b2ad35611946fbfa15bcabde81d5d7d05bb95b8070389cd3",
+      "new_sha256": "384c8e205bdbe7107ff4e4d922c3873021d9e163d2e2fa673a5991d103f82170",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/h1_feature_scaler.pkl": {
+      "old_sha256": "958b3baa6ce57266c7292a62d0787b229727de8125cfdc21d270e7f6264707e7",
+      "new_sha256": "197929c81dd5a37a28bdf8485987349acff8531ab46a7b4987b4cf96843bddfa",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/h1_lstm.keras": {
+      "old_sha256": "09d58a592ed3b186db9f169d28245d2f0db8e0855690d0baad62479974a054d5",
+      "new_sha256": "2dcaf939d0710f47663698d8a8a40830df590cbf9030aae1e369a47b6140ac41",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/h1_lstm_scaler.pkl": {
+      "old_sha256": "7e28ba80020bbd942eca4c4ef14b9e16bc6bb358b601f5d4f15b0900c84432d6",
+      "new_sha256": "47cb3f40a7c306d8d0cf62fd085f1512062254e81e14ab64449c43782db72764",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/h1_rf_regressor.pkl": {
+      "old_sha256": "df7673821ebbe509b3d191b2aec6c10256e4cb9cda435ae79fce468571f55a8c",
+      "new_sha256": "36e113ad0bcb914cd8881af97c49f20aaca944934eda271704a1b9c6a9e5c9d0",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/h1_svm_regressor.pkl": {
+      "old_sha256": "84fa86542bbf0a4382574768b5905de326a51e33c0254c7d0a25471ea952dfda",
+      "new_sha256": "fb7f93becb171f97b09a39ee3cf5e25b0a3bdb573e84934d708426861a49e426",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/h1_xgb_regressor.pkl": {
+      "old_sha256": "ae358cd136a60d14d08f75c57a04e7e906eed6a3f368070ae8a18def96c2d456",
+      "new_sha256": "cd5c889e8b521710636d79214a812971821748227c101646bc742e85ceb6c1ce",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/ti_lstm_h1/ti_lstm_h1.keras": {
+      "old_sha256": "b7008db909d0531234d321a6851bceba1a3e848e06d0c9dda7841de4a78aba93",
+      "new_sha256": "f4c041c4b557ff1beff77917443788f6f51dd93ebccf98c1aa6844ca325748ff",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/ti_lstm_h1/ti_metrics.json": {
+      "old_sha256": "f1b497193528ce6492891f5bdee77d7ed75ac7f9084265a5118d4f5b736fc4cb",
+      "new_sha256": "c07013b53fce32b55b86753ccbbcf26058108eb8463ee6165c0426117470e0f9",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/ti_lstm_h1/ti_scaler.pkl": {
+      "old_sha256": "54ed8649b81c201b1cfc657a2ca7730399820b31bef02eead316d3b8a5a68edc",
+      "new_sha256": "ca95e15aacc1faeecf41368f68783de7a9a3448fbe9d6c0a86f35f05d482d153",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/with_macro/best_gbm_regressor_eurusd.pkl": {
+      "old_sha256": "55714f80c7db99ca301843d7ff697689105d7cf16e52c23e24cb696cb3cf6895",
+      "new_sha256": "6e1c3476291ba47474d1b4360e1e1c9e369384e23e45ee28667ba45074cb0540",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/with_macro/global_scaler.pkl": {
+      "old_sha256": "042ad1a4b5efbbd6abc393a45584aa43eee4a296d0d1e2ca3300744bb590f2ca",
+      "new_sha256": "945a0644b9a709f6d67e11483d524fcffad01862af256d15a9ee6e5399248eaf",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    },
+    "models/with_macro/lstm_multitask_eurusd.keras": {
+      "old_sha256": "2ef37f954418550d192ab4f40abf35c8f8a8f2af6fca9feef92d8be9d6597c1f",
+      "new_sha256": "491be6b2150d4265ee6a7c09eb6c78b45724effde04015351b66c9f7e3616d60",
+      "pinned_by": [
+        "h1_production_protected_sha256.json",
+        "h_dir_final_protected_sha256.json",
+        "kronos_protected_sha256.json",
+        "macro_tier_a_protected_sha256.json"
+      ]
+    }
+  }
+}

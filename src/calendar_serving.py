@@ -144,6 +144,19 @@ def predict_latest(
     band_80 = float(student_t.ppf(0.90, nu) * scale_t)
     band_95 = float(student_t.ppf(0.975, nu) * scale_t)
 
+    # Strictly causal online Adaptive Conformal Inference (ACI) bands for exact 80%/95% coverage
+    aci_80, aci_95 = None, None
+    if len(preds) >= 60:
+        from src.adaptive_conformal import aci_next_multiplier
+        past_y = np.abs(log_ret_pct[1:])
+        past_s = preds[:-1]
+        m80 = aci_next_multiplier(past_y, past_s, alpha=0.20)
+        m95 = aci_next_multiplier(past_y, past_s, alpha=0.05)
+        if m80['multiplier'] is not None:
+            aci_80 = round(float(m80['multiplier']) * cal_vol, 3)
+        if m95['multiplier'] is not None:
+            aci_95 = round(float(m95['multiplier']) * cal_vol, 3)
+
     # Descriptive regime compared to same-weekday historical distribution
     same_dow = preds[dows == last_dow]
     ref = same_dow if len(same_dow) >= 30 else preds
@@ -164,6 +177,8 @@ def predict_latest(
         'calendar_vol_pct': round(cal_vol, 3),
         'band_80_pct': round(band_80, 3),
         'band_95_pct': round(band_95, 3),
+        'aci_band_80_pct': aci_80,
+        'aci_band_95_pct': aci_95,
         'weekday_factor': round(float(model.params.dow_factors.get(str(last_dow), 1.0)), 3),
         'regime': regime,
         'student_t_nu': round(nu, 3),

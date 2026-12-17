@@ -1,0 +1,38 @@
+{
+  "generated_utc": "2026-12-09T22:37:04+00:00",
+  "family": "curl_g10",
+  "n_triangles": 19,
+  "n_aligned_h1_bars": 24986,
+  "span": "2022-07-27 .. 2026-08-03",
+  "median_max_abs_curl_bps": 2.2489,
+  "p95_max_abs_curl_bps": 10.4699,
+  "log_curl_energy_acf": {
+    "lag_1h": 0.4916,
+    "lag_2h": 0.1381,
+    "lag_4h": 0.0516,
+    "lag_24h": 0.7551
+  },
+  "corr_with_same_hour_vol": -0.0995,
+  "corr_with_next_hour_vol": -0.0702,
+  "H_curl_1_g10_h1_vs_har": {
+    "n_bars": 18734,
+    "mse_model": 0.161751,
+    "mse_ref": 0.163691,
+    "rel_mse_reduction": 0.01185,
+    "mean_diff": -0.00194,
+    "ci_upper": -0.001209,
+    "verdict": "KEEP",
+    "hod_controlled": true
+  },
+  "H_curl_2_m1_excess_vs_har": {
+    "n_bars": 227,
+    "mse_model": 0.230997,
+    "mse_ref": 0.230485,
+    "rel_mse_reduction": -0.00222,
+    "mean_diff": 0.000512,
+    "ci_upper": 0.001331,
+    "verdict": "DROP",
+    "available": true,
+    "corr_stress_next_vol": 0.0038
+  }
+}

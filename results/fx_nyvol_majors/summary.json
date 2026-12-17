@@ -1,0 +1,97 @@
+{
+  "generated_utc": "2026-12-09T22:34:51+00:00",
+  "family": "fx_nyvol_majors",
+  "gross_note": "Gross of cost on bid H1 prices (rankic/raw); size only, not a trading result.",
+  "family_size": 8,
+  "alpha": 0.00625,
+  "pairs": {
+    "AUDUSD": {
+      "eval_start": "2023-07-03",
+      "eval_end": "2026-08-03",
+      "harx_vs_har": {
+        "n_days": 800,
+        "mse_model": 0.155496,
+        "mse_ref": 0.202889,
+        "rel_mse_reduction": 0.23359,
+        "mean_diff": -0.047393,
+        "ci_upper": -0.027403,
+        "verdict": "KEEP"
+      },
+      "lightgbm_vs_har": {
+        "n_days": 800,
+        "mse_model": 0.178929,
+        "mse_ref": 0.202889,
+        "rel_mse_reduction": 0.1181,
+        "mean_diff": -0.02396,
+        "ci_upper": -0.010268,
+        "verdict": "KEEP"
+      }
+    },
+    "JPYUSD": {
+      "eval_start": "2023-07-03",
+      "eval_end": "2026-08-03",
+      "harx_vs_har": {
+        "n_days": 800,
+        "mse_model": 0.205247,
+        "mse_ref": 0.266296,
+        "rel_mse_reduction": 0.22925,
+        "mean_diff": -0.061049,
+        "ci_upper": -0.035391,
+        "verdict": "KEEP"
+      },
+      "lightgbm_vs_har": {
+        "n_days": 800,
+        "mse_model": 0.228213,
+        "mse_ref": 0.266296,
+        "rel_mse_reduction": 0.14301,
+        "mean_diff": -0.038083,
+        "ci_upper": -0.016614,
+        "verdict": "KEEP"
+      }
+    },
+    "CHFUSD": {
+      "eval_start": "2023-07-03",
+      "eval_end": "2026-08-03",
+      "harx_vs_har": {
+        "n_days": 800,
+        "mse_model": 0.137211,
+        "mse_ref": 0.165198,
+        "rel_mse_reduction": 0.16941,
+        "mean_diff": -0.027987,
+        "ci_upper": -0.011901,
+        "verdict": "KEEP"
+      },
+      "lightgbm_vs_har": {
+        "n_days": 800,
+        "mse_model": 0.161706,
+        "mse_ref": 0.165198,
+        "rel_mse_reduction": 0.02113,
+        "mean_diff": -0.003491,
+        "ci_upper": 0.010573,
+        "verdict": "DROP"
+      }
+    },
+    "CADUSD": {
+      "eval_start": "2023-07-03",
+      "eval_end": "2026-08-03",
+      "harx_vs_har": {
+        "n_days": 800,
+        "mse_model": 0.150823,
+        "mse_ref": 0.17552,
+        "rel_mse_reduction": 0.14071,
+        "mean_diff": -0.024697,
+        "ci_upper": -0.010396,
+        "verdict": "KEEP"
+      },
+      "lightgbm_vs_har": {
+        "n_days": 800,
+        "mse_model": 0.171681,
+        "mse_ref": 0.17552,
+        "rel_mse_reduction": 0.02187,
+        "mean_diff": -0.003839,
+        "ci_upper": 0.010151,
+        "verdict": "DROP"
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "generated_utc": "2026-12-09T22:33:40+00:00",
+  "nu": 4.9206,
+  "c_t": 1.3482,
+  "window": 250,
+  "gamma": 0.01,
+  "alpha_bonf": 0.025,
+  "levels": {
+    "80pct": {
+      "nominal_coverage": 0.8,
+      "validation": {
+        "n": 861,
+        "static_winkler": 1.22392,
+        "aci_winkler": 1.23012,
+        "static_coverage": 0.8467,
+        "aci_coverage": 0.806,
+        "static_mean_width": 0.9254,
+        "aci_mean_width": 0.8493,
+        "delta_winkler": -0.006194601249744896,
+        "ci_low": -0.02556544377876745,
+        "ci_high": 0.014849087844391411,
+        "excludes_zero": false,
+        "verdict": "DROP"
+      },
+      "test_oneshot": {
+        "n": 1721,
+        "static_winkler": 1.44502,
+        "aci_winkler": 1.45015,
+        "static_coverage": 0.8292,
+        "aci_coverage": 0.7995,
+        "static_mean_width": 1.024,
+        "aci_mean_width": 0.9516,
+        "delta_winkler": -0.005129897554031906,
+        "ci_low": -0.021806547303038833,
+        "ci_high": 0.011863445603685649,
+        "excludes_zero": false
+      },
+      "final_alpha_t": 0.196
+    },
+    "95pct": {
+      "nominal_coverage": 0.95,
+      "validation": {
+        "n": 861,
+        "static_winkler": 1.86783,
+        "aci_winkler": 1.79415,
+        "static_coverage": 0.9733,
+        "aci_coverage": 0.9489,
+        "static_mean_width": 1.6157,
+        "aci_mean_width": 1.4188,
+        "delta_winkler": 0.0736814352101644,
+        "ci_low": -0.04373750573469003,
+        "ci_high": 0.2144176237807328,
+        "excludes_zero": false,
+        "verdict": "DROP"
+      },
+      "test_oneshot": {
+        "n": 1721,
+        "static_winkler": 2.16714,
+        "aci_winkler": 2.22303,
+        "static_coverage": 0.9582,
+        "aci_coverage": 0.9489,
+        "static_mean_width": 1.7879,
+        "aci_mean_width": 1.7903,
+        "delta_winkler": -0.05588383898951069,
+        "ci_low": -0.11900195074134122,
+        "ci_high": 0.007238837569841393,
+        "excludes_zero": false
+      },
+      "final_alpha_t": 0.0435
+    }
+  }
+}

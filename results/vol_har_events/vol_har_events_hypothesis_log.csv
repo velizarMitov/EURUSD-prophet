@@ -1,0 +1,3 @@
+n,date,hypothesis,arbiter,n_rows,delta_mae,ci_low,ci_high,alpha,verdict,test_delta_mae,test_ci_low,test_ci_high,notes
+1,2026-12-09,H_har_cal.1_har_parkinson_vs_garch_dow,validation[70:80],861,0.000000,-0.000000,0.000000,0.025,DROP,0.000000,-0.000000,0.000000,"weights(garch,pk1,pk5,pk22)=[1.0, 0.0, 0.0, 0.0]"
+2,2026-12-09,H_har_cal.2_macro_events_vs_har_parkinson,validation[70:80],861,0.000132,-0.000819,0.001109,0.025,DROP,0.000916,0.000081,0.001734,"fomc_factor=1.287, nfp_factor=1.120"
