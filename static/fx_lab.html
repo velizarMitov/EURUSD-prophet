@@ -61,6 +61,7 @@ th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em
   <div class="notice" id="noticeBox" data-i18n="notice"></div>
   <div class="tabs" role="tablist">
     <button type="button" class="tab-btn active" data-tab="range" data-i18n="tab_range"></button>
+    <button type="button" class="tab-btn" data-tab="risk" data-i18n="tab_risk"></button>
     <button type="button" class="tab-btn" data-tab="dir_a" data-i18n="tab_dir_a"></button>
     <button type="button" class="tab-btn" data-tab="dir_b" data-i18n="tab_dir_b"></button>
   </div>
@@ -79,6 +80,27 @@ th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em
       <h2 data-i18n="drift_title"></h2>
       <div class="meta" id="driftSummary"></div>
       <div class="scroll-x" id="driftTable"></div>
+    </section>
+  </div>
+
+  <div class="tab-pane" id="pane-risk">
+    <section class="card">
+      <h2 data-i18n="cb_title"></h2>
+      <div id="cbBanner" style="margin-bottom:8px"></div>
+      <div id="cbList" class="meta"></div>
+    </section>
+    <section class="card sec">
+      <h2 data-i18n="hrp_title"></h2>
+      <div class="meta" id="hrpMeta"></div>
+      <div class="scroll-x" id="riskInstTable"></div>
+    </section>
+    <section class="card sec">
+      <h2 data-i18n="rts_conc_title"></h2>
+      <div id="rtsConcBox" class="meta"></div>
+    </section>
+    <section class="card sec">
+      <h2 data-i18n="corr_title"></h2>
+      <div class="scroll-x" id="corrTable"></div>
     </section>
   </div>
 
@@ -140,8 +162,14 @@ const I18N = {
   col_worst: {bg: 'Най-дрейфащ фактор', en: 'Worst feature'},
   col_pred_psi: {bg: 'PSI на прогнозите', en: 'Prediction PSI'},
   tab_range: {bg: 'NY Range Lab (6 двойки)', en: 'NY Range Lab (6 majors)'},
+  tab_risk: {bg: 'Риск & HRP портфейл (FX + Gold)', en: 'Risk & HRP Portfolio (FX + Gold)'},
   tab_dir_a: {bg: 'Посока: H1 + FracDiff + Range Bars', en: 'Direction: H1 + FracDiff + Range Bars'},
   tab_dir_b: {bg: 'Макро Double ML, CPI & FOMC тон', en: 'Macro Double ML, CPI & FOMC Tone'},
+  cb_title: {bg: 'Оперативни защити (Circuit Breakers) и препоръчителен риск-бюджет', en: 'Operational Circuit Breakers & Recommended Risk Budget'},
+  hrp_title: {bg: 'HRP Тегла, 95%/99% Student-t VaR/CVaR & Volatility-Targeted Sizing', en: 'HRP Weights, 95%/99% Student-t VaR/CVaR & Volatility-Targeted Sizing'},
+  rts_conc_title: {bg: 'Скрита USD концентрация в последния RTS доклад', en: 'Hidden USD Concentration in Latest RTS Basket'},
+  corr_title: {bg: 'Корелационна матрица (последни 126 търговски дни)', en: 'Correlation Matrix (Trailing 126 Trading Days)'},
+  risk_await: {bg: 'Още няма изчислен HRP / VaR отчет.', en: 'No HRP / VaR risk snapshot generated yet.'},
   dir_a_title: {bg: 'Семейство A — Интрадневна посока СЛЕД спред + слипидж (Бонферони α = 0.0125)', en: 'Family A — Intraday Direction NET of Spread + Slippage (Bonferroni α = 0.0125)'},
   dir_b_title: {bg: 'Семейство B — Външни данни: Double ML, US CPI Drift & FOMC Тон (α = 0.0167)', en: 'Family B — External Info: Double ML, US CPI Drift & FOMC Tone (α = 0.0167)'},
   dir_b_desc: {bg: 'Използва само ALFRED first-print макро-изненади и официални FOMC изявления (без OHLC преобучение).', en: 'Uses strictly ALFRED first-print macro surprises and official FOMC policy statements.'},
@@ -270,6 +298,69 @@ function render() {
   </table>` : '';
 
   renderDirectional(data.directional_lab);
+  renderRisk(data.risk_engine);
+}
+
+function cbPill(st) {
+  if (st === 'RED') return '<span class="pill pill-high">RED</span>';
+  if (st === 'AMBER') return '<span class="pill pill-mid">AMBER</span>';
+  return '<span class="pill pill-low">GREEN</span>';
+}
+
+function renderRisk(rk) {
+  if (!rk || !rk.available) {
+    document.getElementById('cbBanner').innerHTML = `<span class="meta">${esc(t('risk_await'))}</span>`;
+    document.getElementById('cbList').innerHTML = '';
+    document.getElementById('riskInstTable').innerHTML = '';
+    document.getElementById('rtsConcBox').innerHTML = '';
+    document.getElementById('corrTable').innerHTML = '';
+    return;
+  }
+  const cb = rk.circuit_breakers || {};
+  const action = lang === 'bg' ? cb.action_bg : cb.action_en;
+  document.getElementById('cbBanner').innerHTML =
+    `${cbPill(cb.overall)} <b style="margin-left:6px">${esc(action || '')}</b> (${Number(cb.recommended_budget_multiplier ?? 1).toFixed(2)}×)`;
+  document.getElementById('cbList').innerHTML = (cb.checks || []).map((c) =>
+    `<div style="margin-top:4px">${cbPill(c.status)} <b>${esc(c.id)}</b>: ${esc(c.detail)}</div>`
+  ).join('');
+
+  const hrp = rk.hrp || {};
+  document.getElementById('hrpMeta').textContent =
+    `HRP Ann Vol: ${hrp.hrp_ann_vol_pct}% vs Equal-Weight ${hrp.equal_weight_ann_vol_pct}% (${hrp.vol_reduction_vs_ew_pct >= 0 ? '+' : ''}${hrp.vol_reduction_vs_ew_pct}%) · Diversification Ratio: ${hrp.diversification_ratio} · Effective Bets: ${hrp.effective_bets} / ${Object.keys(rk.instruments || {}).length}`;
+
+  const iRows = Object.values(rk.instruments || {}).map((r) => `<tr>
+    <td><b>${esc(r.symbol)}</b></td>
+    <td class="num">${Number(r.hrp_weight_pct).toFixed(1)}%</td>
+    <td class="num">${Number(r.ann_vol_20d_pct).toFixed(1)}%</td>
+    <td>${regimePill(r.hmm_regime)}</td>
+    <td class="num"><b>${Number(r.vol_target_multiplier).toFixed(2)}×</b></td>
+    <td class="num">${Number(r.var95_units).toFixed(0)} / ${Number(r.cvar95_units).toFixed(0)} ${esc(r.unit)}</td>
+    <td class="num">${Number(r.var99_units).toFixed(0)} / ${Number(r.cvar99_units).toFixed(0)} ${esc(r.unit)}</td>
+    <td class="num">${Number(r.stop_buffer_hint_units).toFixed(0)} ${esc(r.unit)}</td>
+  </tr>`).join('');
+  document.getElementById('riskInstTable').innerHTML = `<table>
+    <thead><tr><th>Asset</th><th>HRP Wt</th><th>20d Vol</th><th>HMM</th><th>Vol-Target</th><th>95% VaR / CVaR</th><th>99% VaR / CVaR</th><th>Stop Hint</th></tr></thead>
+    <tbody>${iRows}</tbody></table>`;
+
+  const rts = rk.rts_concentration || {};
+  if (rts.available) {
+    const chips = (rts.signals || []).map((s) => `<span class="pill ${s.usd_exposure === 'LONG_USD' ? 'pill-mid' : 'pill-low'}" style="margin:2px 4px 2px 0">${esc(s.symbol)} ${esc(s.direction)} (${esc(s.usd_exposure)})</span>`).join('');
+    document.getElementById('rtsConcBox').innerHTML =
+      `<div><b>${esc(rts.report_date)}</b> · ${rts.n_signals} signals · Bias: <b>${esc(rts.bias)}</b> (${rts.long_usd_count} Long-USD vs ${rts.short_usd_count} Short-USD · Alignment: <b>${(Number(rts.net_usd_alignment)*100).toFixed(0)}%</b>)</div><div style="margin-top:6px">${chips}</div>`;
+  } else {
+    document.getElementById('rtsConcBox').textContent = 'No active RTS basket loaded.';
+  }
+
+  const corr = hrp.correlation_matrix || {};
+  const cols = hrp.ordered_assets || Object.keys(corr);
+  if (cols.length) {
+    const head = '<th></th>' + cols.map((c) => `<th>${esc(c)}</th>`).join('');
+    const body = cols.map((r) => '<tr><td><b>' + esc(r) + '</b></td>' + cols.map((c) => {
+      const v = corr[r] ? corr[r][c] : 0;
+      return `<td class="num">${Number(v).toFixed(2)}</td>`;
+    }).join('') + '</tr>').join('');
+    document.getElementById('corrTable').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
 }
 
 function renderDirectional(dl) {

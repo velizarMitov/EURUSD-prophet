@@ -1,0 +1,332 @@
+{
+  "generated_at": "2026-12-17T20:49:17+00:00",
+  "disclosure": "Analytical risk-sizing & portfolio-diversification monitor only \u2014 no broker execution, no trade signals, not financial advice.",
+  "date_range": "2022-07-28 .. 2026-08-03",
+  "n_aligned_days": 1051,
+  "hrp_window_days": 126,
+  "target_ann_vol_pct": 8.0,
+  "circuit_breakers": {
+    "overall": "RED",
+    "recommended_budget_multiplier": 0.5,
+    "action_bg": "\u0420\u0438\u0441\u043a-\u043e\u0444 \u0437\u0430\u0449\u0438\u0442\u0430: \u043f\u0440\u0435\u043f\u043e\u0440\u044a\u0447\u0438\u0442\u0435\u043b\u0435\u043d \u0442\u0430\u0432\u0430\u043d 0.50\u00d7 \u043d\u0430 \u0441\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u043d\u0438\u044f \u0440\u0438\u0441\u043a \u0431\u044e\u0434\u0436\u0435\u0442.",
+    "action_en": "Risk-off guard: recommended cap 0.50x of normal risk budget.",
+    "checks": [
+      {
+        "id": "psi_drift",
+        "status": "RED",
+        "detail": "PSI drift error: 3.161 (USDJPY/log_ny_range_ma20)"
+      },
+      {
+        "id": "hmm_regime_breadth",
+        "status": "AMBER",
+        "detail": "3/6 FX majors in high_vol regime"
+      },
+      {
+        "id": "tail_var_breach",
+        "status": "AMBER",
+        "detail": "99% VaR breached in last 5d: USDJPY"
+      },
+      {
+        "id": "rts_usd_concentration",
+        "status": "AMBER",
+        "detail": "RTS basket LONG_USD alignment 100% (6 signals)"
+      }
+    ]
+  },
+  "hrp": {
+    "n_days": 126,
+    "ordered_assets": [
+      "USDJPY",
+      "USDCHF",
+      "USDCAD",
+      "XAUUSD",
+      "AUDUSD",
+      "EURUSD",
+      "GBPUSD"
+    ],
+    "weights": {
+      "EURUSD": 0.125525,
+      "GBPUSD": 0.087111,
+      "AUDUSD": 0.0775,
+      "USDJPY": 0.157922,
+      "USDCHF": 0.130321,
+      "USDCAD": 0.412831,
+      "XAUUSD": 0.00879
+    },
+    "equal_weight": 0.142857,
+    "hrp_ann_vol_pct": 1.8,
+    "equal_weight_ann_vol_pct": 4.33,
+    "vol_reduction_vs_ew_pct": -58.4,
+    "diversification_ratio": 3.195,
+    "effective_bets": 4.14,
+    "correlation_matrix": {
+      "EURUSD": {
+        "EURUSD": 1.0,
+        "GBPUSD": 0.876,
+        "AUDUSD": 0.764,
+        "USDJPY": -0.578,
+        "USDCHF": -0.811,
+        "USDCAD": -0.611,
+        "XAUUSD": 0.377
+      },
+      "GBPUSD": {
+        "EURUSD": 0.876,
+        "GBPUSD": 1.0,
+        "AUDUSD": 0.731,
+        "USDJPY": -0.564,
+        "USDCHF": -0.766,
+        "USDCAD": -0.592,
+        "XAUUSD": 0.356
+      },
+      "AUDUSD": {
+        "EURUSD": 0.764,
+        "GBPUSD": 0.731,
+        "AUDUSD": 1.0,
+        "USDJPY": -0.527,
+        "USDCHF": -0.66,
+        "USDCAD": -0.577,
+        "XAUUSD": 0.517
+      },
+      "USDJPY": {
+        "EURUSD": -0.578,
+        "GBPUSD": -0.564,
+        "AUDUSD": -0.527,
+        "USDJPY": 1.0,
+        "USDCHF": 0.567,
+        "USDCAD": 0.357,
+        "XAUUSD": -0.253
+      },
+      "USDCHF": {
+        "EURUSD": -0.811,
+        "GBPUSD": -0.766,
+        "AUDUSD": -0.66,
+        "USDJPY": 0.567,
+        "USDCHF": 1.0,
+        "USDCAD": 0.676,
+        "XAUUSD": -0.454
+      },
+      "USDCAD": {
+        "EURUSD": -0.611,
+        "GBPUSD": -0.592,
+        "AUDUSD": -0.577,
+        "USDJPY": 0.357,
+        "USDCHF": 0.676,
+        "USDCAD": 1.0,
+        "XAUUSD": -0.317
+      },
+      "XAUUSD": {
+        "EURUSD": 0.377,
+        "GBPUSD": 0.356,
+        "AUDUSD": 0.517,
+        "USDJPY": -0.253,
+        "USDCHF": -0.454,
+        "USDCAD": -0.317,
+        "XAUUSD": 1.0
+      }
+    }
+  },
+  "instruments": {
+    "EURUSD": {
+      "symbol": "EURUSD",
+      "last_price": 1.15085,
+      "unit": "pips",
+      "ann_vol_20d_pct": 4.31,
+      "ann_vol_126d_pct": 5.64,
+      "hmm_regime": "high_vol",
+      "vol_target_multiplier": 1.39,
+      "var95_pct": 0.6567,
+      "cvar95_pct": 1.0339,
+      "var99_pct": 1.2149,
+      "cvar99_pct": 1.772,
+      "var95_units": 75.6,
+      "cvar95_units": 119.0,
+      "var99_units": 139.8,
+      "cvar99_units": 203.9,
+      "expected_ny_units": 37.2,
+      "stop_buffer_hint_units": 55.8,
+      "tail_breach_5d": false,
+      "max_abs_5d_pct": 0.617,
+      "hrp_weight_pct": 12.55,
+      "effective_risk_pct": 8.72
+    },
+    "GBPUSD": {
+      "symbol": "GBPUSD",
+      "last_price": 1.343,
+      "unit": "pips",
+      "ann_vol_20d_pct": 6.54,
+      "ann_vol_126d_pct": 6.77,
+      "hmm_regime": "low_vol",
+      "vol_target_multiplier": 1.22,
+      "var95_pct": 0.8101,
+      "cvar95_pct": 1.1763,
+      "var99_pct": 1.3727,
+      "cvar99_pct": 1.8371,
+      "var95_units": 108.8,
+      "cvar95_units": 158.0,
+      "var99_units": 184.4,
+      "cvar99_units": 246.7,
+      "expected_ny_units": 44.2,
+      "stop_buffer_hint_units": 66.3,
+      "tail_breach_5d": false,
+      "max_abs_5d_pct": 0.732,
+      "hrp_weight_pct": 8.71,
+      "effective_risk_pct": 5.31
+    },
+    "AUDUSD": {
+      "symbol": "AUDUSD",
+      "last_price": 0.69989,
+      "unit": "pips",
+      "ann_vol_20d_pct": 6.67,
+      "ann_vol_126d_pct": 8.55,
+      "hmm_regime": "low_vol",
+      "vol_target_multiplier": 1.2,
+      "var95_pct": 0.9914,
+      "cvar95_pct": 1.4094,
+      "var99_pct": 1.6392,
+      "cvar99_pct": 2.1463,
+      "var95_units": 69.4,
+      "cvar95_units": 98.6,
+      "var99_units": 114.7,
+      "cvar99_units": 150.2,
+      "expected_ny_units": 33.8,
+      "stop_buffer_hint_units": 50.7,
+      "tail_breach_5d": false,
+      "max_abs_5d_pct": 1.176,
+      "hrp_weight_pct": 7.75,
+      "effective_risk_pct": 4.65
+    },
+    "USDJPY": {
+      "symbol": "USDJPY",
+      "last_price": 157.025,
+      "unit": "pips",
+      "ann_vol_20d_pct": 10.19,
+      "ann_vol_126d_pct": 7.52,
+      "hmm_regime": "high_vol",
+      "vol_target_multiplier": 0.59,
+      "var95_pct": 0.941,
+      "cvar95_pct": 1.4584,
+      "var99_pct": 1.7163,
+      "cvar99_pct": 2.4462,
+      "var95_units": 147.8,
+      "cvar95_units": 229.0,
+      "var99_units": 269.5,
+      "cvar99_units": 384.1,
+      "expected_ny_units": 86.0,
+      "stop_buffer_hint_units": 129.0,
+      "tail_breach_5d": true,
+      "max_abs_5d_pct": 2.384,
+      "hrp_weight_pct": 15.79,
+      "effective_risk_pct": 4.66
+    },
+    "USDCHF": {
+      "symbol": "USDCHF",
+      "last_price": 0.81028,
+      "unit": "pips",
+      "ann_vol_20d_pct": 7.03,
+      "ann_vol_126d_pct": 6.59,
+      "hmm_regime": "high_vol",
+      "vol_target_multiplier": 0.85,
+      "var95_pct": 0.8005,
+      "cvar95_pct": 1.1403,
+      "var99_pct": 1.3267,
+      "cvar99_pct": 1.7405,
+      "var95_units": 64.9,
+      "cvar95_units": 92.4,
+      "var99_units": 107.5,
+      "cvar99_units": 141.0,
+      "expected_ny_units": 38.0,
+      "stop_buffer_hint_units": 57.0,
+      "tail_breach_5d": false,
+      "max_abs_5d_pct": 1.035,
+      "hrp_weight_pct": 13.03,
+      "effective_risk_pct": 5.54
+    },
+    "USDCAD": {
+      "symbol": "USDCAD",
+      "last_price": 1.40454,
+      "unit": "pips",
+      "ann_vol_20d_pct": 3.74,
+      "ann_vol_126d_pct": 3.71,
+      "hmm_regime": "low_vol",
+      "vol_target_multiplier": 1.5,
+      "var95_pct": 0.4799,
+      "cvar95_pct": 0.7657,
+      "var99_pct": 0.9029,
+      "cvar99_pct": 1.325,
+      "var95_units": 67.4,
+      "cvar95_units": 107.5,
+      "var99_units": 126.8,
+      "cvar99_units": 186.1,
+      "expected_ny_units": 43.9,
+      "stop_buffer_hint_units": 65.8,
+      "tail_breach_5d": false,
+      "max_abs_5d_pct": 0.431,
+      "hrp_weight_pct": 41.28,
+      "effective_risk_pct": 30.96
+    },
+    "XAUUSD": {
+      "symbol": "XAUUSD",
+      "last_price": 4054.71,
+      "unit": "USD",
+      "ann_vol_20d_pct": 20.99,
+      "ann_vol_126d_pct": 25.39,
+      "hmm_regime": "n/a",
+      "vol_target_multiplier": 0.38,
+      "var95_pct": 1.678,
+      "cvar95_pct": 2.6131,
+      "var99_pct": 3.0776,
+      "cvar99_pct": 4.4024,
+      "var95_units": 68.0,
+      "cvar95_units": 106.0,
+      "var99_units": 124.8,
+      "cvar99_units": 178.5,
+      "expected_ny_units": null,
+      "stop_buffer_hint_units": 68.0,
+      "tail_breach_5d": false,
+      "max_abs_5d_pct": 1.475,
+      "hrp_weight_pct": 0.88,
+      "effective_risk_pct": 0.17
+    }
+  },
+  "rts_concentration": {
+    "available": true,
+    "report_date": "2026-11-27",
+    "n_signals": 6,
+    "long_usd_count": 6,
+    "short_usd_count": 0,
+    "net_usd_alignment": 1.0,
+    "bias": "LONG_USD",
+    "signals": [
+      {
+        "symbol": "GBPUSD",
+        "direction": "SELL",
+        "usd_exposure": "LONG_USD"
+      },
+      {
+        "symbol": "EURUSD",
+        "direction": "SELL",
+        "usd_exposure": "LONG_USD"
+      },
+      {
+        "symbol": "AUDUSD",
+        "direction": "SELL",
+        "usd_exposure": "LONG_USD"
+      },
+      {
+        "symbol": "USDJPY",
+        "direction": "BUY",
+        "usd_exposure": "LONG_USD"
+      },
+      {
+        "symbol": "USDCHF",
+        "direction": "BUY",
+        "usd_exposure": "LONG_USD"
+      },
+      {
+        "symbol": "USDCAD",
+        "direction": "BUY",
+        "usd_exposure": "LONG_USD"
+      }
+    ]
+  }
+}

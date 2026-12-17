@@ -50,6 +50,12 @@ def build_fx_lab_view(base_dir: str = BASE_DIR) -> dict:
         if dir_summary is not None
         else {'available': False, 'reason': 'awaiting_directional_lab_run'}
     )
+    risk_summary = _load_json(os.path.join(base_dir, 'results', 'fx_risk_engine', 'summary.json'))
+    risk_engine = (
+        {'available': True, **risk_summary}
+        if risk_summary is not None
+        else {'available': False, 'reason': 'awaiting_risk_engine_run'}
+    )
 
     if summary is None and snapshot is None:
         return {
@@ -65,6 +71,7 @@ def build_fx_lab_view(base_dir: str = BASE_DIR) -> dict:
             'drift': {'available': False, 'level': 'ok', 'max_psi': 0.0, 'pairs': {}},
             'hypothesis_log': log_rows,
             'directional_lab': directional_lab,
+            'risk_engine': risk_engine,
         }
 
     drift = (snapshot or {}).get('drift') or (summary or {}).get('drift') or {
@@ -90,4 +97,5 @@ def build_fx_lab_view(base_dir: str = BASE_DIR) -> dict:
         'drift': drift,
         'hypothesis_log': log_rows,
         'directional_lab': directional_lab,
+        'risk_engine': risk_engine,
     }
