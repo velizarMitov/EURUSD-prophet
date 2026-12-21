@@ -88,13 +88,14 @@ def table_rows(cfg: dict, kind: str, lines: list) -> tuple:
         m = TABLE_RE.match(s)
         toks = m.group(4).split() if m else []
         di = next((j for j, t in enumerate(toks) if DATE_RE.match(t)), None)
-        if not m or di is None or di < 2:
+        if not m or di is None or di < 1 or (di == 1 and m.group(3) not in ('SQUARE', 'FLAT', 'NPR')):
             unparsed.append(s)
             continue
         name = _canon(m.group(1))
         before, after = toks[:di], toks[di + 1:]
         r = {'pair': name, 'direction': m.group(2), 'position': m.group(3), 'close_raw': _int(before[0]),
-             'pos_stop_raw': None, 'pos_target_raw': None, 'pos_entry_raw': _int(before[-1]),
+             'pos_stop_raw': None, 'pos_target_raw': None,
+             'pos_entry_raw': _int(before[-1]) if len(before) >= 2 else None,
              'pos_entry_date': iso(toks[di]), 'mtm': after[0] if after else '', 'npr': False,
              'entry_raw': None, 'stop_raw': None, 'target_raw': None, 'entry_type': '', 'points_line': '',
              'flags': []}

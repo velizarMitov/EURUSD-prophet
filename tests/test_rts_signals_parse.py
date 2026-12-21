@@ -46,6 +46,31 @@ def test_yen_row_converts():
     assert r['entry_type'] == 'guerilla'
 
 
+def test_square_row_with_blank_prior_cells_parses_cleanly():
+    from src.rts_signals.parse import convert, table_rows
+
+    cfg = load_config()
+    lines = [
+        'YEN SELL SQUARE 16153 12/17/26 -- 16153 16188 16113',
+        'Points -35 40',
+        'CAD BUY SQUARE 14379 12/11/26 -- 14333 14299 14371',
+        'Points -34 38',
+        'EURO BUY LONG 10728 12/17/26 -- 10728 10694 10757',
+    ]
+    rows, unparsed = table_rows(cfg, 'spot', lines)
+    assert len(rows) == 2
+    assert len(unparsed) == 1 and unparsed[0].startswith('EURO BUY LONG')
+
+    yen = convert(cfg, rows[0])
+    assert (yen['symbol'], yen['direction'], yen['position']) == ('USDJPY', 'SELL', 'SQUARE')
+    assert (yen['close'], yen['entry'], yen['stop'], yen['target']) == (161.53, 161.53, 161.88, 161.13)
+    assert yen['pos_entry_raw'] is None and yen['entry_type'] == 'rule0' and not yen['flags']
+
+    cad = convert(cfg, rows[1])
+    assert (cad['symbol'], cad['direction'], cad['entry'], cad['stop'], cad['target']) == ('USDCAD', 'BUY', 1.4333, 1.4299, 1.4371)
+    assert cad['pos_entry_raw'] is None and cad['entry_type'] == 'guerilla' and not cad['flags']
+
+
 def test_swiss_and_cad_convert():
     r = recs(fx('spot_112326.txt'), load_config())
     assert (r['SWISS']['symbol'], r['SWISS']['close'], r['SWISS']['entry_type']) == ('USDCHF', 0.8415, 'rule0')
